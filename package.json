@@ -1,0 +1,12 @@
+{
+  "name": "basant-cms",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Basant CMS. Phase 0 spike: one button that triggers the website build through a synq deploy webhook.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.mjs",
+    "test": "node --test test/*.test.mjs"
+  }
+}
