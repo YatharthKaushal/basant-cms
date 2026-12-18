@@ -1,28 +1,41 @@
 # Basant CMS
 
-Content management for the Basant Autotech LLP website. This is the first phase: a small service with one button that
-triggers a rebuild of the website through a synq deploy webhook, plus the read endpoint the website build will call.
+Edit the content of the Basant Autotech LLP website, publish it, and rebuild the site.
 
-## Run
+- **Editing:** every page's text, contact details, certificate numbers, links and (once filled) photos and videos. The
+  editor shows the website's current content and stores only what you change, so anything you leave alone keeps following
+  the website's own defaults.
+- **Publishing:** *Publish* turns all edits into a numbered release and calls the synq webhook that rebuilds the website.
+  The website build pulls the latest release from `GET /api/v1/public/snapshot` (Bearer `CMS_READ_TOKEN`).
+- **Never a shift:** the website merges a release over its built-in defaults field by field, and falls back to the default
+  for anything missing or malformed. With no release at all the site builds exactly as it does without the CMS.
 
-```bash
-cp .env.example .env   # fill in the values
-npm start              # http://localhost:3000
-npm test
+One Node service (no build step): `server.mjs` (API and screens), `lib/` (schema engine, entries, releases, assets,
+auth), `web/` (admin screens), `defaults/cms-defaults.json` (the website's built-in content, from the website's
+`npm run cms:defaults`; refresh with `npm run defaults:sync` when the website's copy changes).
+
+## Run locally
+
+```
+cp .env.example .env      # fill MONGODB_URI, ADMIN_USER, ADMIN_PASSWORD, CMS_READ_TOKEN
+npm install
+npm start                 # http://localhost:3000
+npm test                  # schema tests, plus API tests when a MongoDB is reachable (TEST_MONGODB_URI)
 ```
 
-## Endpoints
+MongoDB 5 and later needs a CPU with AVX; on older machines use `mongo:4.4`.
 
-| Endpoint | Auth | Purpose |
-| --- | --- | --- |
-| `GET /` | HTTP Basic (`ADMIN_USER`, `ADMIN_PASSWORD`) | The page with the **Trigger website build** button |
-| `POST /api/v1/deploy` | HTTP Basic | Calls the synq deploy webhook (10 s timeout, 60 s cooldown) |
-| `GET /api/v1/health` | none | Which settings are configured (never their values) |
-| `GET /api/v1/public/snapshot` | `Authorization: Bearer <CMS_READ_TOKEN>` | Published content for the website build |
+## Response format
 
-Every response uses one shape: `{ ok: true, data, meta?, requestId }` or `{ ok: false, error: { code, message, fields?, details? }, requestId }`.
+Every API answer is one of `{ ok: true, data, meta?, requestId }` or
+`{ ok: false, error: { code, message, fields?, details? }, requestId }`. Codes: `VALIDATION_FAILED` 400, `UNAUTHENTICATED`
+401, `FORBIDDEN` 403, `NOT_FOUND` 404, `METHOD_NOT_ALLOWED` 405, `CONFLICT` 409, `ASSET_IN_USE` 409,
+`PAYLOAD_TOO_LARGE` 413, `UNSUPPORTED_MEDIA` 415, `RATE_LIMITED` 429, `INTERNAL` 500, `UPSTREAM_FAILED` 502,
+`SERVICE_UNAVAILABLE` 503.
 
-## Settings
+## Adding a page to the CMS
 
-See `.env.example`. Synq answers 404 to a webhook call without its secret, so both `DEPLOY_HOOK_URL` and
-`DEPLOY_HOOK_SECRET` are required. Keep real values in the hosting settings, never in the repository.
+1. In the website, wrap its data module: `const DEFAULT_X = {…}`, `export const X = fromCms('x', DEFAULT_X)`, and add it to
+   `src/cms/defaults.ts`.
+2. `npm run defaults:sync`. The editor for `x` appears, inferred from the defaults.
+3. Add anything the defaults cannot say (photo slots, list limits, section toggles) in `lib/annotations.mjs`.

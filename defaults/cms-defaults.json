@@ -1,0 +1,89 @@
+{
+  "site": {
+    "name": "Basant Autotech LLP",
+    "legalName": "Basant Autotech LLP",
+    "brand": "BASANT®",
+    "tagline": "Utmost Precision. Unmatched Quality.",
+    "descriptor": "AS9100:D Certified · 5-Axis Machining · CMM Inspection",
+    "description": "Basant Autotech LLP: AS9100:D certified manufacture of precision machined components and assemblies for aerospace and space applications in Jalandhar, India, from 5-axis machining to CMM-verified first articles.",
+    "url": "https://basantaero.space",
+    "automotiveUrl": "https://www.basantautotech.com",
+    "locale": "en_US",
+    "email": "basantautotechllp@gmail.com",
+    "landline": "+91 181 299 4068",
+    "callHours": "Monday to Saturday, 9:30 am to 6:30 pm",
+    "phones": [
+      "+91 70094 53848",
+      "+91 85690 69085"
+    ],
+    "address": {
+      "lines": [
+        "Khatoni No. 710, Hadbast No. 165, Khawat No. 575/567",
+        "Pind Jandu Singha, near SCC RMC Plant",
+        "Adampur Distributary, Mile Stone 36900R"
+      ],
+      "city": "Jalandhar",
+      "region": "Punjab",
+      "postalCode": "144025",
+      "country": "India",
+      "countryCode": "IN"
+    },
+    "social": [
+      {
+        "name": "LinkedIn",
+        "href": "https://in.linkedin.com/company/basant-autotech",
+        "icon": "linkedin"
+      },
+      {
+        "name": "X",
+        "href": "https://x.com/BasantAutotech",
+        "icon": "x"
+      },
+      {
+        "name": "Facebook",
+        "href": "https://www.facebook.com/p/Basant-Autotech-LLP-100088250989515/",
+        "icon": "facebook"
+      }
+    ],
+    "leadership": [
+      {
+        "name": "Tushar Jain",
+        "role": "Chief Executive Officer"
+      }
+    ],
+    "whatsappNumber": ""
+  },
+  "certifications": [
+    {
+      "id": "as9100d",
+      "name": "AS9100:D and ISO 9001:2015",
+      "standard": "AS9100:D · ISO 9001:2015",
+      "body": "Intertek",
+      "scope": "Manufacture of precision machined components and assemblies for aerospace, automotive and industrial applications.",
+      "number": "0255722-00",
+      "issued": "2026-09-02",
+      "validThrough": "2029-09-01"
+    },
+    {
+      "id": "iso9001",
+      "name": "ISO 9001:2015",
+      "standard": "ISO 9001:2015",
+      "body": "QRO",
+      "scope": "Reverse engineering and manufacturing of precision engineering components.",
+      "number": "305025110560Q",
+      "issued": "2025-11-05",
+      "validThrough": "2028-11-04"
+    },
+    {
+      "id": "zed-gold",
+      "name": "ZED Gold",
+      "standard": "MSME Sustainable (ZED) Certification: Gold",
+      "body": "Ministry of MSME, Government of India",
+      "scope": "Gold level under the MSME Sustainable (ZED) Certification Scheme (Zero Defect Zero Effect).",
+      "number": "16052025_017336",
+      "issued": "2025-05-16",
+      "validThrough": "2028-05-16",
+      "validLabel": "Three years from May 16, 2025"
+    }
+  ]
+}

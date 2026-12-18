@@ -1,0 +1,410 @@
+// Basant CMS admin. Plain ES modules, no build step. Every screen handles loading, empty, error and success states, and
+// every failed call is shown with the server's own message.
+import { api, describe, get, patch, post, put, del, setSignedOutHandler } from './lib/api.js';
+import { createEditor } from './lib/fields.js';
+import { busy, bytes, clear, confirmBox, h, modal, toast, when } from './lib/ui.js';
+
+const root = document.getElementById('app');
+const drawRoot = () => { root.className = ''; root.removeAttribute('role'); return clear(root); };
+const S = { user: null, health: null, entries: [], websiteOrigin: '', dirtyGuard: null };
+
+/* ---------------------------------------------------------------- routing */
+const routes = [
+  [/^\/$/, () => dashboard], [/^\/e\/([a-z0-9-]+)$/, (m) => () => editor(m[1])],
+  [/^\/assets$/, () => assetsScreen], [/^\/releases$/, () => releasesScreen],
+];
+export function go(path, { replace = false } = {}) {
+  if (S.dirtyGuard && !S.dirtyGuard()) return false;
+  S.dirtyGuard = null;
+  history[replace ? 'replaceState' : 'pushState']({}, '', path);
+  render();
+  return true;
+}
+window.addEventListener('popstate', () => { if (S.dirtyGuard && !S.dirtyGuard()) { history.pushState({}, '', S.here); return; } S.dirtyGuard = null; render(); });
+window.addEventListener('beforeunload', (event) => { if (S.dirtyGuard && S.dirtyGuard.dirty?.()) { event.preventDefault(); event.returnValue = ''; } });
+const link = (path, label, props = {}) => h('a', { href: path, ...props, onclick: (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); go(path); document.body.classList.remove('nav-open'); } }, label);
+
+setSignedOutHandler(() => {
+  if (location.pathname === '/login') return;
+  S.user = null; S.dirtyGuard = null;
+  sessionStorage.setItem('cms-return', location.pathname);
+  history.replaceState({}, '', '/login'); render();
+  toast('Your session ended. Sign in again to continue.', 'error');
+});
+
+/* ------------------------------------------------------------------- boot */
+async function boot() {
+  const me = await get('/auth/me');
+  if (me.ok) { S.user = me.data.user; await refreshEntries(); }
+  else if (me.error.code !== 'UNAUTHENTICATED') return fatal(me.error, boot);
+  render();
+  pollHealth();
+  setInterval(pollHealth, 60000);
+}
+async function pollHealth() {
+  const res = await get('/health');
+  S.health = res.ok ? res.data : res.error?.code === 'NETWORK' ? { offline: true } : res.data ?? { db: 'down' };
+  if (res.ok) S.websiteOrigin = res.data.websiteOrigin;
+  const banner = document.getElementById('health');
+  if (banner) banner.replaceWith(healthBanner());
+}
+async function refreshEntries() {
+  const res = await get('/entries');
+  if (res.ok) S.entries = res.data;
+  const count = document.getElementById('pub-count');
+  if (count) count.textContent = String(S.entries.filter((e) => e.unpublished).length);
+  return res;
+}
+function fatal(error, retry) {
+  drawRoot().append(h('div', { class: 'login' }, h('div', { class: 'login__card' }, h('h1', null, error.code === 'NETWORK' ? 'No connection' : 'The CMS cannot start'), h('p', null, error.message), h('div', { class: 'row' }, h('button', { class: 'btn btn--primary', type: 'button', onclick: retry }, 'Try again')))));
+}
+
+/* ----------------------------------------------------------------- shell */
+function healthBanner() {
+  const hl = S.health;
+  const msgs = [];
+  if (hl?.offline) msgs.push('You appear to be offline. Changes cannot be saved until the connection is back.');
+  else if (hl) {
+    if (hl.db && hl.db !== 'up') msgs.push('The database is not reachable. Saving and publishing are unavailable until it is back.');
+    if (hl.cloudinary === 'missing') msgs.push('File storage is not configured, so uploads are disabled.');
+    if (hl.deployHook === 'missing') msgs.push('No deploy webhook is configured: publishing will not rebuild the website by itself.');
+  }
+  return h('div', { id: 'health' }, msgs.map((m) => h('div', { class: `banner${hl?.offline || hl?.db !== 'up' ? ' banner--error' : ''}`, role: 'status' }, m)));
+}
+
+function shell(content, active) {
+  const groups = {};
+  for (const entry of S.entries) (groups[entry.group] ||= []).push(entry);
+  const nav = h('nav', { class: 'nav', 'aria-label': 'Sections' },
+    link('/', 'Overview', { 'aria-current': active === '/' ? 'page' : null }),
+    Object.entries(groups).map(([group, entries]) => [h('h2', null, group), entries.map((e) => link(`/e/${e.key}`, [e.title, e.unpublished ? h('span', { class: 'dot', title: 'Has unpublished changes' }) : null], { 'aria-current': active === `/e/${e.key}` ? 'page' : null }))]),
+    h('h2', null, 'Library'), link('/assets', 'Files', { 'aria-current': active === '/assets' ? 'page' : null }),
+    h('h2', null, 'Website'), link('/releases', 'Publishing history', { 'aria-current': active === '/releases' ? 'page' : null }));
+  const pending = S.entries.filter((e) => e.unpublished).length;
+  const bar = h('header', { class: 'bar' },
+    h('button', { class: 'btn btn--small bar__menu', type: 'button', 'aria-label': 'Open the menu', onclick: () => document.body.classList.toggle('nav-open') }, 'Menu'),
+    link('/', [h('img', { src: '/logo-symbol.svg', alt: '' }), h('img', { src: '/logo-word.svg', alt: 'Basant' })], { class: 'bar__brand', 'aria-label': 'Basant CMS overview' }),
+    h('span', { class: 'bar__title' }, 'Content'),
+    h('span', { class: 'bar__spacer' }),
+    h('span', { class: 'who' }, S.user.username),
+    h('button', { class: 'btn btn--small', type: 'button', onclick: signOut }, 'Sign out'),
+    h('button', { class: 'btn btn--small btn--primary', type: 'button', onclick: openPublish }, 'Publish ', h('span', { id: 'pub-count' }, String(pending))));
+  return h('div', null, bar, healthBanner(), h('div', { class: 'layout' }, nav, h('main', { id: 'main' }, content)));
+}
+
+async function signOut() {
+  if (S.dirtyGuard && !S.dirtyGuard()) return;
+  S.dirtyGuard = null;
+  await post('/auth/logout');
+  S.user = null; S.entries = [];
+  history.replaceState({}, '', '/login'); render();
+}
+
+/* ------------------------------------------------------------------ render */
+function render() {
+  S.here = location.pathname + location.search;
+  document.body.classList.remove('nav-open');
+  try {
+    if (!S.user) return loginScreen();
+    if (location.pathname === '/login') return go('/', { replace: true });
+    const path = location.pathname;
+    for (const [pattern, pick] of routes) {
+      const m = pattern.exec(path);
+      if (m) { const screen = pick(m); const view = h('div'); drawRoot().append(shell(view, path)); screen(view); window.scrollTo(0, 0); document.title = 'Basant CMS'; return; }
+    }
+    const view = h('div', null, h('h1', null, 'Page not found'), h('p', { class: 'lede' }, 'There is nothing at this address.'), h('p', null, link('/', 'Back to the overview')));
+    drawRoot().append(shell(view, ''));
+  } catch (error) {
+    console.error(error);
+    drawRoot().append(h('div', { class: 'login' }, h('div', { class: 'login__card' }, h('h1', null, 'Something went wrong'), h('p', null, 'This screen failed to draw. Reload the page; your saved work is safe.'), h('button', { class: 'btn btn--primary', type: 'button', onclick: () => location.reload() }, 'Reload'))));
+  }
+}
+
+/* ------------------------------------------------------------------- login */
+function loginScreen() {
+  document.title = 'Sign in · Basant CMS';
+  const error = h('div', { class: 'note note--error', role: 'alert', hidden: true });
+  const user = h('input', { id: 'u', type: 'text', autocomplete: 'username', autocapitalize: 'none', spellcheck: 'false', required: true });
+  const pass = h('input', { id: 'p', type: 'password', autocomplete: 'current-password', required: true });
+  const button = h('button', { class: 'btn btn--primary', type: 'submit' }, 'Sign in');
+  let timer;
+  const form = h('form', { class: 'fields', novalidate: true, onsubmit: async (event) => {
+    event.preventDefault();
+    error.hidden = true;
+    if (!user.value.trim() || !pass.value) { error.hidden = false; error.textContent = 'Enter your username and password.'; return; }
+    const res = await busy(button, () => post('/auth/login', { username: user.value, password: pass.value }));
+    if (res.ok) {
+      S.user = res.data.user; pass.value = '';
+      await refreshEntries();
+      const back = sessionStorage.getItem('cms-return'); sessionStorage.removeItem('cms-return');
+      history.replaceState({}, '', back && back !== '/login' ? back : '/'); render(); pollHealth();
+      return;
+    }
+    error.hidden = false;
+    error.textContent = describe(res.error, res.requestId);
+    if (res.error.code === 'RATE_LIMITED') {
+      let left = res.error.details?.retryAfterSeconds ?? 60;
+      button.disabled = true; clearInterval(timer);
+      timer = setInterval(() => { left--; button.textContent = left > 0 ? `Try again in ${left}s` : 'Sign in'; if (left <= 0) { clearInterval(timer); button.disabled = false; } }, 1000);
+    }
+    pass.focus(); pass.select();
+  } },
+    h('div', { class: 'field' }, h('label', { for: 'u' }, 'Username'), user),
+    h('div', { class: 'field' }, h('label', { for: 'p' }, 'Password'), pass),
+    error, button);
+  drawRoot().append(h('div', { class: 'login' }, h('div', { class: 'login__card' }, h('img', { src: '/logo-word.svg', alt: 'Basant' }), h('div', null, h('h1', null, 'Sign in'), h('p', { class: 'lede' }, 'Basant website content')), form, healthBanner())));
+  user.focus();
+}
+
+/* --------------------------------------------------------------- dashboard */
+function dashboard(view) {
+  document.title = 'Overview · Basant CMS';
+  const pending = S.entries.filter((e) => e.unpublished);
+  view.append(h('div', { class: 'head' }, h('div', null, h('h1', null, 'Overview'), h('p', { class: 'lede' }, 'Pick what to edit. Nothing reaches the website until you publish.')), h('div', { class: 'actions' }, h('button', { class: 'btn btn--primary', type: 'button', onclick: openPublish }, pending.length ? `Publish ${pending.length} change${pending.length === 1 ? '' : 's'}` : 'Publish'))));
+  if (!S.entries.length) { view.append(h('div', { class: 'empty' }, 'Nothing to edit yet. Reload the page to try again.')); return; }
+  const grid = h('div', { class: 'fields' });
+  for (const e of S.entries) {
+    grid.append(h('div', { class: 'card', style: 'margin:0' }, h('div', { class: 'row row--between' }, h('h2', null, link(`/e/${e.key}`, e.title)), e.unpublished ? h('span', { class: 'pill pill--y' }, 'Unpublished') : e.edited ? h('span', { class: 'pill pill--ok' }, 'Published') : h('span', { class: 'pill pill--g' }, 'Site default')), h('p', { class: 'lede' }, e.description), h('p', { class: 'hint', style: 'margin-top:8px' }, e.updatedAt ? `Last saved ${when(e.updatedAt)} by ${e.updatedBy}` : 'Never edited: the website shows its built-in content.')));
+  }
+  view.append(grid);
+}
+
+/* ------------------------------------------------------------------ editor */
+async function editor(key) {
+  const view = document.getElementById('main');
+  const skeleton = () => clear(view).append(h('div', { class: 'skeleton', style: 'height:34px;width:40%' }), h('div', { class: 'skeleton', style: 'height:16px;width:70%' }), h('div', { class: 'skeleton', style: 'height:260px;margin-top:16px' }));
+  skeleton();
+  const res = await get(`/entries/${key}`);
+  if (!document.getElementById('main') || location.pathname !== `/e/${key}`) return;
+  if (!res.ok) {
+    clear(view).append(h('div', { class: 'note note--error', role: 'alert' }, res.error.code === 'NOT_FOUND' ? 'There is no such page to edit.' : describe(res.error, res.requestId)), h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: () => editor(key) }, 'Try again'), link('/', 'Back to the overview')));
+    return;
+  }
+  const data = res.data;
+  document.title = `${data.schema.title} · Basant CMS`;
+  let version = data.version;
+  const ed = createEditor({ schema: data.schema, defaults: data.defaults, value: data.value, sections: data.sections, assetRefs: data.assetRefs, websiteOrigin: S.websiteOrigin, pickAsset });
+  const summary = h('div', { class: 'note note--error', role: 'alert', tabindex: '-1', hidden: true });
+  const conflict = h('div', { class: 'note note--warn', role: 'alert', hidden: true });
+  const status = h('span', { class: 'hint', role: 'status' }, data.updatedAt ? `Last saved ${when(data.updatedAt)} by ${data.updatedBy}` : 'Not edited yet: showing the website\'s built-in content.');
+  const saveBtn = h('button', { class: 'btn btn--primary', type: 'button' }, 'Save changes');
+  const revertBtn = h('button', { class: 'btn', type: 'button', onclick: async () => { if (!ed.isDirty() || await confirmBox('Discard your changes?', 'Everything you changed since the last save will be lost.', { confirm: 'Discard', danger: true })) { S.dirtyGuard = null; editor(key); } } }, 'Discard changes');
+  const resetAll = h('button', { class: 'btn btn--link', type: 'button', onclick: async () => {
+    if (!(await confirmBox('Reset this page to the website defaults?', 'All edits on this page are removed. This is saved right away, and the website changes once you publish.', { confirm: 'Reset to defaults', danger: true }))) return;
+    const r = await post(`/entries/${key}/reset`);
+    if (!r.ok) return toast(describe(r.error, r.requestId), 'error');
+    S.dirtyGuard = null; toast('Reset to the website defaults.'); await refreshEntries(); editor(key);
+  } }, 'Reset the whole page to defaults');
+
+  const guard = () => !ed.isDirty() || window.confirm('You have unsaved changes on this page. Leave without saving?');
+  guard.dirty = ed.isDirty;
+  S.dirtyGuard = guard;
+
+  async function save() {
+    summary.hidden = true; conflict.hidden = true;
+    const res2 = await busy(saveBtn, () => put(`/entries/${key}`, { version, ...ed.payload() }));
+    if (res2.ok) {
+      version = res2.data.version; ed.setErrors({}); ed.markSaved();
+      status.textContent = `Saved ${when(res2.data.updatedAt)}. Publish to put it on the website.`;
+      toast('Saved. Publish to put the change on the website.');
+      refreshEntries().then(() => { const nav = document.querySelector('.nav'); if (nav) { /* refresh the unpublished dots */ const fresh = shell(h('div'), location.pathname).querySelector('.nav'); nav.replaceWith(fresh); } });
+      return;
+    }
+    const error = res2.error;
+    if (error.code === 'VALIDATION_FAILED') {
+      const unplaced = ed.setErrors(error.fields || {});
+      const lines = Object.entries(error.fields || {});
+      clear(summary).append(h('strong', null, error.message), h('ul', null, lines.map(([p, m]) => h('li', null, h('button', { class: 'btn btn--link', type: 'button', onclick: () => ed.focus(p) }, p || 'This page'), `: ${m}`))), unplaced.length ? h('p', null, 'Some of these could not be placed on a field, so check the list above.') : null);
+      summary.hidden = false; summary.focus(); window.scrollTo({ top: summary.getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' });
+      const first = lines.find(([p]) => p); if (first) setTimeout(() => ed.focus(first[0]), 350);
+      return;
+    }
+    if (error.code === 'CONFLICT') {
+      clear(conflict).append(h('strong', null, 'This page changed while you were editing.'), h('p', null, error.message), h('div', { class: 'row' },
+        h('button', { class: 'btn btn--small', type: 'button', onclick: async () => { try { await navigator.clipboard.writeText(JSON.stringify(ed.payload().value, null, 2)); toast('Your edits were copied as JSON.'); } catch { toast('Copying is blocked by the browser.', 'error'); } } }, 'Copy my edits'),
+        h('button', { class: 'btn btn--small btn--primary', type: 'button', onclick: () => { S.dirtyGuard = null; editor(key); } }, 'Reload and lose my edits')));
+      conflict.hidden = false; conflict.scrollIntoView({ block: 'center' });
+      return;
+    }
+    toast(describe(error, res2.requestId), 'error');
+    summary.hidden = false; clear(summary).append(describe(error, res2.requestId));
+  }
+  saveBtn.onclick = save;
+  const keySave = (event) => { if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') { event.preventDefault(); if (document.getElementById('main') && location.pathname === `/e/${key}` && !saveBtn.disabled) save(); } };
+  document.addEventListener('keydown', keySave);
+  const stop = new MutationObserver(() => { if (!document.body.contains(summary)) { document.removeEventListener('keydown', keySave); stop.disconnect(); } });
+  stop.observe(document.body, { childList: true, subtree: true });
+
+  clear(view).append(
+    h('div', { class: 'crumb' }, link('/', 'Overview'), ' / ', data.schema.group),
+    h('div', { class: 'head' }, h('div', null, h('h1', null, data.schema.title), data.schema.description ? h('p', { class: 'lede' }, data.schema.description) : null), h('div', { class: 'actions' }, resetAll)),
+    summary, conflict, ed.el,
+    h('div', { class: 'savebar' }, status, h('div', { class: 'row' }, revertBtn, saveBtn)));
+}
+
+/* ----------------------------------------------------------- asset picking */
+export function pickAsset(type, currentId) {
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = (asset) => { if (!done) { done = true; dlg.close(); resolve(asset); } };
+    const dlg = modal(type === 'video' ? 'Choose a video' : 'Choose an image', libraryPanel({ type, currentId, onPick: finish }), { wide: true, onClose: () => { if (!done) { done = true; resolve(null); } } });
+  });
+}
+
+function libraryPanel({ type, currentId, onPick }) {
+  const state = { type: type || '', q: '', before: null, cloudinary: true, items: [] };
+  const grid = h('div', { class: 'library' });
+  const status = h('div', { role: 'status' });
+  const more = h('button', { class: 'btn', type: 'button', hidden: true, onclick: () => load(false) }, 'Load more');
+  const note = h('div', { class: 'note note--warn', hidden: true });
+  const search = h('input', { type: 'search', placeholder: 'Search by file name', 'aria-label': 'Search files', oninput: () => { clearTimeout(search.t); search.t = setTimeout(() => { state.q = search.value; load(true); }, 250); } });
+  const typeSel = type ? null : h('select', { 'aria-label': 'File type', onchange: (e) => { state.type = e.target.value; load(true); } }, h('option', { value: '' }, 'All files'), h('option', { value: 'image' }, 'Images'), h('option', { value: 'video' }, 'Videos'));
+
+  async function load(reset) {
+    if (reset) { state.before = null; state.items = []; clear(grid); }
+    clear(status).append(h('div', { class: 'skeleton', style: 'height:80px' }));
+    const qs = new URLSearchParams({ ...(state.type ? { type: state.type } : {}), ...(state.q ? { q: state.q } : {}), ...(state.before ? { before: state.before } : {}) });
+    const res = await get(`/assets?${qs}`);
+    clear(status);
+    if (!res.ok) { status.append(h('div', { class: 'note note--error', role: 'alert' }, describe(res.error, res.requestId), ' ', h('button', { class: 'btn btn--link', type: 'button', onclick: () => load(reset) }, 'Try again'))); return; }
+    state.cloudinary = res.meta?.cloudinary !== false; state.before = res.meta?.cursor || null;
+    note.hidden = state.cloudinary; note.textContent = state.cloudinary ? '' : 'File storage is not configured on the server, so new files cannot be uploaded. Files already in the library are still listed.';
+    drop.hidden = !state.cloudinary;
+    state.items.push(...res.data);
+    for (const a of res.data) grid.append(assetCard(a, { chosen: a.id === currentId, onPick, onChange: () => load(true) }));
+    more.hidden = !state.before;
+    if (!state.items.length) status.append(h('div', { class: 'empty' }, state.q ? 'No files match that search.' : 'No files yet. Upload one above.'));
+  }
+  const drop = uploader((asset) => { state.items.unshift(asset); clear(status); grid.prepend(assetCard(asset, { chosen: false, onPick, onChange: () => load(true) })); });
+  const panel = h('div', { class: 'fields' }, note, drop, h('div', { class: 'row' }, h('div', { style: 'flex:1;min-width:200px' }, search), typeSel), status, grid, h('div', { class: 'row' }, more));
+  load(true);
+  return panel;
+}
+
+function assetCard(a, { chosen, onPick, onChange }) {
+  const thumb = h('div', { class: 'asset__thumb' }, a.thumb ? h('img', { src: a.thumb, alt: a.alt || '', loading: 'lazy' }) : null);
+  const name = a.publicId.split('/').pop();
+  const body = [thumb, h('div', { class: 'asset__meta' }, h('strong', null, name), h('span', null, `${a.resourceType === 'video' ? 'Video' : 'Image'}${a.width ? ` · ${a.width}×${a.height}` : ''} · ${bytes(a.bytes)}`))];
+  const card = h('div', { class: `asset${chosen ? ' asset--chosen' : ''}` });
+  if (onPick) card.append(h('button', { class: 'pick', type: 'button', 'aria-label': `Use ${name}`, onclick: () => onPick(a) }, body));
+  else card.append(...body);
+  card.append(h('div', { class: 'asset__meta' }, h('div', { class: 'row' },
+    h('button', { class: 'btn btn--small', type: 'button', onclick: () => editAlt(a, onChange) }, a.alt ? 'Edit description' : 'Add description'),
+    h('button', { class: 'btn btn--small btn--danger', type: 'button', onclick: () => removeAsset(a, onChange) }, 'Delete'))));
+  return card;
+}
+async function editAlt(a, done) {
+  const input = h('input', { type: 'text', value: a.alt || '', maxlength: 200, 'aria-label': 'Description for screen readers', autocomplete: 'off' });
+  const err = h('div', { class: 'error', role: 'alert', hidden: true });
+  const save = h('button', { class: 'btn btn--primary', type: 'button' }, 'Save');
+  const dlg = modal('Describe this file', h('div', { class: 'fields' }, h('p', { class: 'hint' }, 'A short sentence for people who cannot see the picture. It becomes the alt text on the website.'), input, err, h('div', { class: 'row' }, save)));
+  save.onclick = async () => { err.hidden = true; const r = await busy(save, () => patch(`/assets/${a.id}`, { alt: input.value })); if (r.ok) { dlg.close(); toast('Description saved.'); done(); } else { err.hidden = false; err.textContent = r.error.fields?.alt || describe(r.error, r.requestId); } };
+}
+async function removeAsset(a, done) {
+  if (!(await confirmBox('Delete this file?', `${a.publicId.split('/').pop()} will be removed from the library and from file storage. This cannot be undone.`, { confirm: 'Delete', danger: true }))) return;
+  const r = await del(`/assets/${a.id}`);
+  if (r.ok) { toast('File deleted.'); done(); return; }
+  if (r.error.code === 'ASSET_IN_USE') { modal('This file is still in use', h('div', { class: 'fields' }, h('p', null, r.error.message), h('ul', null, (r.error.details?.usages || []).map((u) => h('li', null, `${u.where} (${u.kind})`))))); return; }
+  toast(describe(r.error, r.requestId), 'error');
+}
+
+/* ------------------------------------------------------------------ uploads */
+function uploader(onDone) {
+  const input = h('input', { type: 'file', multiple: true, accept: 'image/jpeg,image/png,image/webp,image/avif,video/mp4,video/webm,video/quicktime', class: 'sr', onchange: () => take(input.files) });
+  const list = h('div', { class: 'uploads' });
+  const zone = h('div', { class: 'drop', ondragover: (e) => { e.preventDefault(); zone.classList.add('drop--over'); }, ondragleave: () => zone.classList.remove('drop--over'), ondrop: (e) => { e.preventDefault(); zone.classList.remove('drop--over'); take(e.dataTransfer.files); } },
+    h('p', null, h('strong', null, 'Drop files here'), ' or '), h('button', { class: 'btn btn--small', type: 'button', onclick: () => input.click() }, 'Choose files'),
+    h('p', { class: 'hint', style: 'margin-top:8px' }, 'Images: JPG, PNG, WebP or AVIF up to 10 MB. Videos: MP4, WebM or MOV up to 100 MB.'), input, list);
+  async function take(files) {
+    for (const file of [...files]) await one(file);
+    input.value = '';
+  }
+  async function one(file) {
+    const resourceType = file.type.startsWith('video/') ? 'video' : 'image';
+    const bar = h('div', null); const line = h('div', { class: 'upload' }, h('div', { class: 'row row--between' }, h('strong', null, file.name), h('span', null, 'Checking…')), h('div', { class: 'progress' }, bar));
+    list.append(line);
+    const set = (text, pct, bad) => { line.firstChild.lastChild.textContent = text; if (pct !== undefined) bar.style.width = `${pct}%`; if (bad) line.firstChild.lastChild.className = 'error'; };
+    const sign = await post('/assets/sign', { resourceType, filename: file.name, bytes: file.size, mime: file.type });
+    if (!sign.ok) { set(describe(sign.error, sign.requestId), 0, true); return; }
+    const form = new FormData();
+    for (const [k, v] of Object.entries(sign.data.fields)) form.append(k, v);
+    form.append('file', file);
+    const sent = await new Promise((resolve) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', sign.data.uploadUrl);
+      xhr.upload.onprogress = (e) => e.lengthComputable && set(`Uploading ${Math.round((e.loaded / e.total) * 100)}%`, (e.loaded / e.total) * 100);
+      xhr.onerror = () => resolve({ ok: false, message: 'The upload could not reach file storage. Check your connection and try again.' });
+      xhr.onabort = () => resolve({ ok: false, message: 'The upload was cancelled.' });
+      xhr.onload = () => { let b = null; try { b = JSON.parse(xhr.responseText); } catch { /* ignore */ } resolve(xhr.status >= 200 && xhr.status < 300 ? { ok: true } : { ok: false, message: b?.error?.message ? `File storage refused the upload: ${b.error.message}` : `File storage refused the upload (HTTP ${xhr.status}).` }); };
+      xhr.send(form);
+    });
+    if (!sent.ok) { set(sent.message, 0, true); return; }
+    set('Saving…', 100);
+    const reg = await post('/assets', { publicId: sign.data.publicId, resourceType });
+    if (!reg.ok) { set(describe(reg.error, reg.requestId), 0, true); return; }
+    set('Done', 100); setTimeout(() => line.remove(), 2500);
+    onDone(reg.data);
+  }
+  return zone;
+}
+
+function assetsScreen(view) {
+  document.title = 'Files · Basant CMS';
+  view.append(h('div', { class: 'head' }, h('div', null, h('h1', null, 'Files'), h('p', { class: 'lede' }, 'Photos and videos for the website. Choose them from the page editors; the website crops each one to the same frame as the picture it replaces.'))), libraryPanel({ type: '', currentId: null, onPick: null }));
+}
+
+/* ------------------------------------------------------------- publishing */
+function deployText(deploy) {
+  switch (deploy?.status) {
+    case 'triggered': return { kind: 'ok', text: 'The website rebuild has started. The change is live in about two minutes.' };
+    case 'not-configured': return { kind: 'warn', text: 'Published, but no deploy webhook is configured, so the website will pick this up at its next deployment.' };
+    case 'failed': return { kind: 'error', text: `Published, but the rebuild could not be started: ${deploy.message}` };
+    default: return { kind: 'warn', text: 'The rebuild is being started.' };
+  }
+}
+
+async function openPublish() {
+  if (S.dirtyGuard && S.dirtyGuard.dirty?.() && !window.confirm('You have unsaved changes on this page. They will not be published. Publish anyway?')) return;
+  await refreshEntries();
+  const pending = S.entries.filter((e) => e.unpublished);
+  const note = h('input', { type: 'text', maxlength: 200, placeholder: 'For example: new certificate number', 'aria-label': 'Note for this release', autocomplete: 'off' });
+  const out = h('div');
+  const go = h('button', { class: 'btn btn--primary', type: 'button', disabled: !pending.length }, 'Publish to the website');
+  const dlg = modal('Publish', h('div', { class: 'fields' },
+    pending.length ? h('div', null, h('p', null, `${pending.length} page${pending.length === 1 ? ' has' : 's have'} changes that are not on the website yet:`), h('ul', null, pending.map((e) => h('li', null, e.title)))) : h('p', null, 'Everything saved is already published. There is nothing new to put on the website.'),
+    h('div', { class: 'field' }, h('label', { for: 'pn' }, 'Note (optional)'), note), out, h('div', { class: 'row' }, go)));
+  note.id = 'pn';
+  go.onclick = async () => {
+    clear(out);
+    const res = await busy(go, () => post('/releases', { note: note.value }));
+    if (!res.ok) {
+      const f = res.error.fields ? Object.entries(res.error.fields) : [];
+      out.append(h('div', { class: 'note note--error', role: 'alert' }, describe(res.error, res.requestId), f.length ? h('ul', null, f.map(([p, m]) => h('li', null, `${p}: ${m}`))) : null));
+      return;
+    }
+    const t = deployText(res.data.deploy);
+    out.append(h('div', { class: `note note--${t.kind}`, role: 'status' }, h('strong', null, `Release ${res.data.number} published. `), t.text, res.data.warnings?.length ? h('ul', null, res.data.warnings.map((w) => h('li', null, w))) : null));
+    go.hidden = true;
+    toast(`Release ${res.data.number} published.`);
+    await refreshEntries();
+    if (location.pathname === '/' || location.pathname === '/releases') render();
+  };
+}
+
+async function releasesScreen(view) {
+  document.title = 'Publishing history · Basant CMS';
+  const rebuild = h('button', { class: 'btn', type: 'button', onclick: () => busy(rebuild, async () => { const r = await post('/deploy'); if (r.ok) toast('Website rebuild started. It takes about two minutes.'); else toast(describe(r.error, r.requestId), 'error'); }) }, 'Rebuild the website now');
+  const body = h('div', null, h('div', { class: 'skeleton', style: 'height:120px' }));
+  view.append(h('div', { class: 'head' }, h('div', null, h('h1', null, 'Publishing history'), h('p', { class: 'lede' }, 'Every publish is kept as a numbered release. The website always builds from the latest one.')), h('div', { class: 'actions' }, rebuild)), body);
+  const res = await get('/releases');
+  if (!document.body.contains(body)) return;
+  if (!res.ok) { clear(body).append(h('div', { class: 'note note--error', role: 'alert' }, describe(res.error, res.requestId), ' ', h('button', { class: 'btn btn--link', type: 'button', onclick: () => { clear(view); releasesScreen(view); } }, 'Try again'))); return; }
+  if (!res.data.length) { clear(body).append(h('div', { class: 'empty' }, 'Nothing has been published yet. The website shows its built-in content.')); return; }
+  clear(body).append(h('div', { style: 'overflow-x:auto' }, h('table', { class: 't' }, h('thead', null, h('tr', null, ['Release', 'Published', 'By', 'Website rebuild', ''].map((c) => h('th', null, c)))), h('tbody', null, res.data.map((r) => {
+    const t = deployText(r.deploy);
+    const retry = r.deploy?.status === 'failed' ? h('button', { class: 'btn btn--small', type: 'button', onclick: (e) => busy(e.currentTarget, async () => { const x = await post(`/releases/${r.id}/deploy`); if (x.ok) { toast('Rebuild started.'); clear(view); releasesScreen(view); } else toast(describe(x.error, x.requestId), 'error'); }) }, 'Try the rebuild again') : null;
+    return h('tr', null, h('td', null, h('strong', null, `#${r.number}`), r.note ? h('div', { class: 'hint' }, r.note) : null), h('td', null, when(r.createdAt)), h('td', null, r.createdBy), h('td', null, h('span', { class: `pill ${r.deploy?.status === 'triggered' ? 'pill--ok' : r.deploy?.status === 'failed' ? 'pill--r' : 'pill--g'}` }, r.deploy?.status === 'triggered' ? 'Started' : r.deploy?.status === 'failed' ? 'Failed' : 'Not configured'), t.kind === 'error' ? h('div', { class: 'hint' }, r.deploy.message) : null), h('td', null, retry));
+  })))));
+}
+
+boot();
