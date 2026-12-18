@@ -57,3 +57,13 @@ Every API answer is one of `{ ok: true, data, meta?, requestId }` or
 settings as the editor shows them: edits over the website defaults, saved or not yet published). Each picture or film slot becomes
 `{ source, file, alt }` with `file` the path inside the ZIP: `library` (uploaded in the CMS), `website` (the website's own file that
 the page still shows) or `external` (address only). See `docs/website-requests-coverage.md` for where each client request is managed.
+
+## Upload guard (pictures and films)
+
+Every picture and film slot has the frame the website really gives it, measured from the built site and stored in `defaults/slot-frames.json`. The editor crops, sizes and checks each upload against it, so a replacement can not change the page layout.
+
+- **Editor:** "Upload new" and "Choose from library" open a crop dialog that shows the exact frame (and, where the page crops differently per screen, the part every screen shows). Files too small for the spot are refused; films get a start and end and are capped to the length the page was built for. A crop is stored with the slot (`{ assetId, crop, trim }`); the original file in the library is never changed.
+- **Server:** `validate` makes any crop exactly the slot's shape and refuses too-small files; `deliveryUrl` serves the crop at the slot's ratio and never upscales.
+- **Shared rules:** `web/lib/media-spec.js` (used by the editor and the server alike).
+- **Re-measure after the website's layout changes:** build the website from `node scripts/slot-snapshot.mjs <snapshot.gen.json> <slots.json> wide` and again with `tall`, run `scripts/measure-slots.mjs` (in the website) on each, then `node scripts/frames-merge.mjs <slots.json> <raw-wide.json> <raw-tall.json> <website>/public`.
+- **Modes:** `frame` (fixed box on the page), `variable` (box changes with the screen; cropped to the default picture's shape), `natural` (the page sizes itself to the picture; cropped to the default's exact shape).

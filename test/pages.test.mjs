@@ -25,8 +25,9 @@ test('every page entry exists and every photo or film slot states the frame it i
 
 test('a list of cards takes the frame the page crops to, not the first photo\'s size', () => {
   const aspect = (key, p) => slots(schemas[key].root).find((s) => s.path === p).node.aspect;
-  assert.deepEqual(aspect('about', 'values.items[].media'), [4, 3]);
-  assert.deepEqual(aspect('infrastructure', 'software.items[].media'), [4, 3]);
+  // the frame is the box the built site really gives the picture (defaults/slot-frames.json), not what the annotation guessed
+  assert.deepEqual(aspect('about', 'values.items[].media'), [8, 5]);
+  assert.deepEqual(aspect('infrastructure', 'software.items[].media'), [8, 5]);
   assert.deepEqual(aspect('quality', 'cmm.footage'), [1, 1]);
   assert.deepEqual(aspect('home', 'film.videoPortrait'), [4, 5]);
 });
@@ -41,14 +42,17 @@ test('empty founder photo, link and milestone slots can be filled, and publish s
   const snap = toSnapshot(schemas.about.root, defaults.about, sparsify(schemas.about.root, defaults.about, res.clean), ctx);
   const photo = snap.leadership.people[0].photo;
   assert.equal(photo.__cms, 'image');
-  assert.deepEqual([photo.width, photo.height], [1600, 1600], 'a square slot is published square');
+  assert.equal(photo.width, photo.height, 'a square slot is published square');
+  assert.ok(photo.width > 0);
   assert.equal(snap.timeline.milestones.length, 2);
 });
 
 test('machines keep their optional source fields and long capacity text (nested fields use the widest item)', () => {
   const value = effective(schemas.machines.root, defaults.machines, undefined);
   assert.equal(check('machines', value).ok, true);
-  assert.equal(schemas.machines.root.fixed, true, 'pages read the machines by position, so the list cannot be reordered or hidden');
+  const list = schemas.machines.root;
+  assert.equal(list.add && list.reorder && list.hide, true, 'machines can be added, reordered and hidden');
+  assert.equal(list.keepDefaults, true, 'the three built-in machines other pages quote cannot be removed or hidden');
 });
 
 test('a machine on order needs a valid status', () => {

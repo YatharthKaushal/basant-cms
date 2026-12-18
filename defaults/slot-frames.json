@@ -1,0 +1,620 @@
+{
+ "viewports": [
+  1440,
+  1024,
+  768,
+  390
+ ],
+ "frames": {
+  "site:social[0].image": {
+   "mode": "frame",
+   "ratio": 1.778,
+   "minWidth": 230,
+   "fit": "cover",
+   "deliverWidth": 640
+  },
+  "site:social[1].image": {
+   "mode": "frame",
+   "ratio": 1.778,
+   "minWidth": 230,
+   "fit": "cover",
+   "deliverWidth": 640
+  },
+  "site:social[2].image": {
+   "mode": "frame",
+   "ratio": 1.778,
+   "minWidth": 230,
+   "fit": "cover",
+   "deliverWidth": 640
+  },
+  "site:enquiryImage": {
+   "mode": "variable",
+   "ratio": 1.778,
+   "visible": [
+    0.21,
+    0.77
+   ],
+   "minWidth": 1440,
+   "fit": "cover",
+   "deliverWidth": 2400
+  },
+  "machines:[0].image": {
+   "mode": "frame",
+   "ratio": 1.778,
+   "minWidth": 620,
+   "fit": "cover",
+   "deliverWidth": 1300
+  },
+  "machines:[1].image": {
+   "mode": "frame",
+   "ratio": 1.778,
+   "minWidth": 620,
+   "fit": "cover",
+   "deliverWidth": 1300
+  },
+  "machines:[2].image": {
+   "mode": "frame",
+   "ratio": 1.778,
+   "minWidth": 620,
+   "fit": "cover",
+   "deliverWidth": 1300
+  },
+  "home:hero.video": {
+   "mode": "variable",
+   "ratio": 1.778,
+   "visible": [
+    0.26,
+    1
+   ],
+   "minWidth": 1440,
+   "fit": "cover",
+   "deliverWidth": 2400,
+   "maxDuration": 20,
+   "defaultSeconds": 8
+  },
+  "home:film.video": {
+   "mode": "frame",
+   "ratio": 1.778,
+   "minWidth": 1290,
+   "fit": "cover",
+   "deliverWidth": 2400,
+   "maxDuration": 53,
+   "defaultSeconds": 26.1
+  },
+  "home:film.videoPortrait": {
+   "mode": "frame",
+   "ratio": 0.8,
+   "minWidth": 350,
+   "fit": "cover",
+   "deliverWidth": 700,
+   "maxDuration": 53,
+   "defaultSeconds": 26.1
+  },
+  "home:parts.image": {
+   "mode": "variable",
+   "ratio": 0.563,
+   "minWidth": 710,
+   "fit": "cover",
+   "deliverWidth": 1500
+  },
+  "home:destinations[0].image": {
+   "mode": "variable",
+   "ratio": 1.778,
+   "visible": [
+    0.75,
+    1
+   ],
+   "minWidth": 250,
+   "fit": "cover",
+   "deliverWidth": 640
+  },
+  "home:destinations[1].image": {
+   "mode": "variable",
+   "ratio": 1.776,
+   "visible": [
+    0.75,
+    1
+   ],
+   "minWidth": 250,
+   "fit": "cover",
+   "deliverWidth": 640
+  },
+  "home:destinations[2].image": {
+   "mode": "variable",
+   "ratio": 1.776,
+   "visible": [
+    0.75,
+    1
+   ],
+   "minWidth": 250,
+   "fit": "cover",
+   "deliverWidth": 640
+  },
+  "home:destinations[3].image": {
+   "mode": "variable",
+   "ratio": 1.776,
+   "visible": [
+    0.75,
+    1
+   ],
+   "minWidth": 250,
+   "fit": "cover",
+   "deliverWidth": 640
+  },
+  "home:destinations[4].image": {
+   "mode": "variable",
+   "ratio": 1.778,
+   "visible": [
+    0.75,
+    1
+   ],
+   "minWidth": 250,
+   "fit": "cover",
+   "deliverWidth": 640
+  },
+  "home:clients.items[0].logo": {
+   "mode": "natural",
+   "ratio": null,
+   "ratioRange": [
+    0.8,
+    4
+   ],
+   "minWidth": 160,
+   "fit": "contain",
+   "deliverWidth": 640
+  },
+  "about:hero.image": {
+   "mode": "frame",
+   "ratio": 2,
+   "minWidth": 1290,
+   "fit": "cover",
+   "deliverWidth": 2400
+  },
+  "about:purpose.items[0].media": {
+   "mode": "frame",
+   "ratio": 1.6,
+   "minWidth": 640,
+   "fit": "cover",
+   "deliverWidth": 1300
+  },
+  "about:purpose.items[1].media": {
+   "mode": "frame",
+   "ratio": 1.6,
+   "minWidth": 640,
+   "fit": "cover",
+   "deliverWidth": 1300
+  },
+  "about:development.items[0].image": {
+   "mode": "frame",
+   "ratio": 1.6,
+   "minWidth": 430,
+   "fit": "cover",
+   "deliverWidth": 900
+  },
+  "about:development.items[1].image": {
+   "mode": "frame",
+   "ratio": 1.6,
+   "minWidth": 430,
+   "fit": "cover",
+   "deliverWidth": 900
+  },
+  "about:development.items[2].image": {
+   "mode": "frame",
+   "ratio": 1.6,
+   "minWidth": 430,
+   "fit": "cover",
+   "deliverWidth": 900
+  },
+  "about:timeline.awardImage": {
+   "mode": "natural",
+   "ratio": 0.75,
+   "minWidth": 390,
+   "fit": "fill",
+   "deliverWidth": 800
+  },
+  "about:leadership.people[0].photo": {
+   "mode": "frame",
+   "ratio": 1,
+   "minWidth": 160,
+   "fit": "cover",
+   "deliverWidth": 640
+  },
+  "about:leadership.people[1].photo": {
+   "mode": "frame",
+   "ratio": 1,
+   "minWidth": 160,
+   "fit": "cover",
+   "deliverWidth": 640
+  },
+  "about:leadership.photo": {
+   "mode": "variable",
+   "ratio": 2.226,
+   "visible": [
+    0.32,
+    1
+   ],
+   "minWidth": 710,
+   "fit": "cover",
+   "deliverWidth": 1500
+  },
+  "about:values.items[0].media": {
+   "mode": "frame",
+   "ratio": 1.6,
+   "minWidth": 430,
+   "fit": "cover",
+   "deliverWidth": 900
+  },
+  "about:values.items[1].media": {
+   "mode": "frame",
+   "ratio": 1.6,
+   "minWidth": 430,
+   "fit": "cover",
+   "deliverWidth": 900
+  },
+  "about:values.items[2].media": {
+   "mode": "frame",
+   "ratio": 1.6,
+   "minWidth": 430,
+   "fit": "cover",
+   "deliverWidth": 900
+  },
+  "about:values.items[3].media": {
+   "mode": "frame",
+   "ratio": 1.6,
+   "minWidth": 430,
+   "fit": "cover",
+   "deliverWidth": 900
+  },
+  "about:values.items[4].media": {
+   "mode": "frame",
+   "ratio": 1.6,
+   "minWidth": 430,
+   "fit": "cover",
+   "deliverWidth": 900
+  },
+  "about:values.items[5].media": {
+   "mode": "frame",
+   "ratio": 1.6,
+   "minWidth": 430,
+   "fit": "cover",
+   "deliverWidth": 900
+  },
+  "about:team.image": {
+   "mode": "natural",
+   "ratio": 1.776,
+   "minWidth": 710,
+   "fit": "contain",
+   "deliverWidth": 1500
+  },
+  "about:roots.image": {
+   "mode": "frame",
+   "ratio": 1.6,
+   "minWidth": 320,
+   "fit": "cover",
+   "deliverWidth": 700
+  },
+  "industries:[0].referenceImage": {
+   "mode": "frame",
+   "ratio": 1.333,
+   "minWidth": 350,
+   "fit": "cover",
+   "deliverWidth": 700
+  },
+  "industries:[0].video": {
+   "mode": "frame",
+   "ratio": 1.333,
+   "minWidth": 350,
+   "fit": "cover",
+   "deliverWidth": 700,
+   "maxDuration": 20,
+   "defaultSeconds": 8
+  },
+  "industries:[1].referenceImage": {
+   "mode": "frame",
+   "ratio": 1.333,
+   "minWidth": 350,
+   "fit": "cover",
+   "deliverWidth": 700
+  },
+  "industries:[1].video": {
+   "mode": "frame",
+   "ratio": 1.333,
+   "minWidth": 350,
+   "fit": "cover",
+   "deliverWidth": 700,
+   "maxDuration": 20,
+   "defaultSeconds": 8
+  },
+  "industries:[2].referenceImage": {
+   "mode": "frame",
+   "ratio": 1.333,
+   "minWidth": 350,
+   "fit": "cover",
+   "deliverWidth": 700
+  },
+  "industries:[2].video": {
+   "mode": "frame",
+   "ratio": 1.333,
+   "minWidth": 350,
+   "fit": "cover",
+   "deliverWidth": 700,
+   "maxDuration": 47,
+   "defaultSeconds": 23.1
+  },
+  "infrastructure:hero.footage": {
+   "mode": "variable",
+   "ratio": 1.778,
+   "visible": [
+    0.3,
+    0.98
+   ],
+   "minWidth": 1440,
+   "fit": "cover",
+   "deliverWidth": 2400,
+   "maxDuration": 21,
+   "defaultSeconds": 10
+  },
+  "infrastructure:floor.photos[0].image": {
+   "mode": "frame",
+   "ratio": 1.778,
+   "minWidth": 410,
+   "fit": "cover",
+   "deliverWidth": 900
+  },
+  "infrastructure:floor.photos[1].image": {
+   "mode": "frame",
+   "ratio": 1.778,
+   "minWidth": 410,
+   "fit": "cover",
+   "deliverWidth": 900
+  },
+  "infrastructure:floor.photos[2].image": {
+   "mode": "frame",
+   "ratio": 1.778,
+   "minWidth": 410,
+   "fit": "cover",
+   "deliverWidth": 900
+  },
+  "infrastructure:floor.photos[3].image": {
+   "mode": "frame",
+   "ratio": 1.778,
+   "minWidth": 410,
+   "fit": "cover",
+   "deliverWidth": 900
+  },
+  "infrastructure:floor.photos[4].image": {
+   "mode": "frame",
+   "ratio": 1.778,
+   "minWidth": 410,
+   "fit": "cover",
+   "deliverWidth": 900
+  },
+  "infrastructure:floor.photos[5].image": {
+   "mode": "frame",
+   "ratio": 1.778,
+   "minWidth": 410,
+   "fit": "cover",
+   "deliverWidth": 900
+  },
+  "infrastructure:metrology.image": {
+   "mode": "natural",
+   "ratio": 1.778,
+   "minWidth": 710,
+   "fit": "contain",
+   "deliverWidth": 1500
+  },
+  "infrastructure:software.items[0].media": {
+   "mode": "frame",
+   "ratio": 1.6,
+   "minWidth": 430,
+   "fit": "cover",
+   "deliverWidth": 900
+  },
+  "infrastructure:software.items[1].media": {
+   "mode": "frame",
+   "ratio": 1.6,
+   "minWidth": 430,
+   "fit": "cover",
+   "deliverWidth": 900
+  },
+  "infrastructure:software.items[2].media": {
+   "mode": "frame",
+   "ratio": 1.6,
+   "minWidth": 430,
+   "fit": "cover",
+   "deliverWidth": 900
+  },
+  "quality:cmm.image": {
+   "mode": "natural",
+   "ratio": 1.778,
+   "minWidth": 710,
+   "fit": "contain",
+   "deliverWidth": 1500
+  },
+  "quality:cmm.footage": {
+   "mode": "frame",
+   "ratio": 1,
+   "minWidth": 480,
+   "fit": "contain",
+   "deliverWidth": 1000,
+   "maxDuration": 47,
+   "defaultSeconds": 23.1
+  },
+  "quality:scanner.image": {
+   "mode": "frame",
+   "ratio": 1.333,
+   "minWidth": 620,
+   "fit": "cover",
+   "deliverWidth": 1300
+  },
+  "careers:hero.image": {
+   "mode": "frame",
+   "ratio": 1.778,
+   "minWidth": 1290,
+   "fit": "cover",
+   "deliverWidth": 2400
+  },
+  "careers:team.image": {
+   "mode": "frame",
+   "ratio": 1.333,
+   "minWidth": 710,
+   "fit": "cover",
+   "deliverWidth": 1500
+  },
+  "careers:why.items[0].image": {
+   "mode": "frame",
+   "ratio": 1.6,
+   "minWidth": 460,
+   "fit": "cover",
+   "deliverWidth": 1000
+  },
+  "careers:why.items[1].image": {
+   "mode": "frame",
+   "ratio": 1.6,
+   "minWidth": 460,
+   "fit": "cover",
+   "deliverWidth": 1000
+  },
+  "careers:why.items[2].image": {
+   "mode": "frame",
+   "ratio": 1.6,
+   "minWidth": 460,
+   "fit": "cover",
+   "deliverWidth": 1000
+  },
+  "careers:why.items[3].image": {
+   "mode": "frame",
+   "ratio": 1.6,
+   "minWidth": 460,
+   "fit": "cover",
+   "deliverWidth": 1000
+  },
+  "careers:paths.items[0].media": {
+   "mode": "frame",
+   "ratio": 1.6,
+   "minWidth": 640,
+   "fit": "cover",
+   "deliverWidth": 1300
+  },
+  "careers:paths.items[1].media": {
+   "mode": "frame",
+   "ratio": 1.6,
+   "minWidth": 640,
+   "fit": "cover",
+   "deliverWidth": 1300
+  },
+  "services:items[0].image": {
+   "mode": "frame",
+   "ratio": 1.333,
+   "minWidth": 710,
+   "fit": "cover",
+   "deliverWidth": 1500
+  },
+  "services:items[1].image": {
+   "mode": "frame",
+   "ratio": 1.333,
+   "minWidth": 710,
+   "fit": "cover",
+   "deliverWidth": 1500
+  },
+  "services:items[2].image": {
+   "mode": "frame",
+   "ratio": 1.333,
+   "minWidth": 710,
+   "fit": "cover",
+   "deliverWidth": 1500
+  },
+  "services:items[3].image": {
+   "mode": "frame",
+   "ratio": 1.333,
+   "minWidth": 710,
+   "fit": "cover",
+   "deliverWidth": 1500
+  },
+  "contact:photo.image": {
+   "mode": "natural",
+   "ratio": 1.556,
+   "minWidth": 710,
+   "fit": "contain",
+   "deliverWidth": 1500
+  },
+  "contact:location.image": {
+   "mode": "natural",
+   "ratio": 1.778,
+   "minWidth": 590,
+   "fit": "contain",
+   "deliverWidth": 1200
+  },
+  "media:press.leadImage": {
+   "mode": "variable",
+   "ratio": 1.778,
+   "visible": [
+    0.4,
+    1
+   ],
+   "minWidth": 710,
+   "fit": "cover",
+   "deliverWidth": 1500
+  },
+  "media:press.archiveImage": {
+   "mode": "frame",
+   "ratio": 1.778,
+   "minWidth": 390,
+   "fit": "cover",
+   "deliverWidth": 800
+  },
+  "media:tv.clips[0].video": {
+   "mode": "frame",
+   "ratio": 1.778,
+   "minWidth": 710,
+   "fit": "cover",
+   "deliverWidth": 1500,
+   "maxDuration": 20,
+   "defaultSeconds": 8
+  },
+  "media:tv.clips[1].video": {
+   "mode": "frame",
+   "ratio": 1.778,
+   "minWidth": 640,
+   "fit": "cover",
+   "deliverWidth": 1300,
+   "maxDuration": 20,
+   "defaultSeconds": 8
+  },
+  "media:tv.clips[2].video": {
+   "mode": "frame",
+   "ratio": 1.778,
+   "minWidth": 430,
+   "fit": "cover",
+   "deliverWidth": 900,
+   "maxDuration": 24,
+   "defaultSeconds": 12
+  },
+  "media:tv.clips[3].video": {
+   "mode": "frame",
+   "ratio": 1.778,
+   "minWidth": 430,
+   "fit": "cover",
+   "deliverWidth": 900,
+   "maxDuration": 20,
+   "defaultSeconds": 8
+  },
+  "media:tv.clips[4].video": {
+   "mode": "frame",
+   "ratio": 1.778,
+   "minWidth": 430,
+   "fit": "cover",
+   "deliverWidth": 900,
+   "maxDuration": 20,
+   "defaultSeconds": 9
+  },
+  "media:concept.items[0].video": {
+   "mode": "frame",
+   "ratio": 1.778,
+   "minWidth": 710,
+   "fit": "cover",
+   "deliverWidth": 1500,
+   "maxDuration": 60
+  }
+ }
+}

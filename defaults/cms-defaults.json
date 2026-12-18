@@ -96,6 +96,93 @@
       "validLabel": "Three years from May 16, 2025"
     }
   ],
+  "seo": {
+    "home": {
+      "title": "Precision-Machined Hardware, Inspected and Documented",
+      "description": "AS9100:D certified precision manufacturing for aerospace, space and industrial programs in Jalandhar, India: reverse engineering, 5-axis machining and advanced metrology under one roof.",
+      "image": "/imgs/photos/cnc-line.webp"
+    },
+    "industries": {
+      "title": "Precision Hardware for Aerospace, Space & Energy",
+      "description": "Component applications for aerospace, space and energy: housings, brackets, payload hardware, turbine blades and blisks, supported by machining, engineering and dimensional inspection in Jalandhar.",
+      "image": "/imgs/photos/mazak.webp"
+    },
+    "capabilities": {
+      "title": "Machining & Engineering Capabilities",
+      "description": "Scan, engineer, machine, inspect: reverse engineering, CAD/CAM, 5-axis machining, CMM metrology and prototyping in one AS9100:D controlled workflow.",
+      "image": ""
+    },
+    "fiveAxis": {
+      "title": "5-Axis Machining for Aerospace",
+      "description": "Simultaneous 5-axis machining of complex aerospace components on a Mazak VARIAXIS C-600, programmed and inspected in-house.",
+      "image": ""
+    },
+    "services": {
+      "title": "3D Scanning, CAD, Reverse Engineering & 3D Printing Services",
+      "description": "Start with a sample, scan, drawing or model. Explore 3D scanning, CAD modelling, reverse engineering and 3D printing services at Basant Autotech LLP.",
+      "image": "/imgs/web/industrial-3d-scanning.webp"
+    },
+    "reverse": {
+      "title": "Reverse Engineering & 3D Scanning",
+      "description": "From a physical sample to manufacturing data: measurement, CAD reconstruction and a drawing you can machine and inspect against.",
+      "image": ""
+    },
+    "cmm": {
+      "title": "CMM Inspection & Precision Metrology",
+      "description": "Bridge-type CMM inspection with a Renishaw UCC controller in a dedicated room: first article, in-process and final inspection reports.",
+      "image": ""
+    },
+    "cadCam": {
+      "title": "CAD/CAM Engineering",
+      "description": "Digital manufacturing workflows that connect component design with efficient, verified machining strategies.",
+      "image": ""
+    },
+    "prototyping": {
+      "title": "3D Printing & Prototyping",
+      "description": "Prototype parts and fit-check models that shorten the path from a design to a machined, inspected component.",
+      "image": ""
+    },
+    "infrastructure": {
+      "title": "Plant & Equipment",
+      "description": "The Jalandhar plant: a Mazak VARIAXIS C-600 5-axis machining center, a Haas EC-400 horizontal machining center with pallet pool and a bridge-type CMM in a dedicated inspection room.",
+      "image": ""
+    },
+    "quality": {
+      "title": "AS9100:D Quality & Inspection",
+      "description": "Certified to AS9100:D and ISO 9001:2015 by Intertek: first article inspection, in-process control, traceability and records that travel with every component.",
+      "image": ""
+    },
+    "company": {
+      "title": "About the Company",
+      "description": "Basant Autotech LLP is an engineering-led precision manufacturer for aerospace and space applications in Jalandhar, Punjab, certified to AS9100:D.",
+      "image": ""
+    },
+    "careers": {
+      "title": "Careers",
+      "description": "Machining, programming, metrology and quality careers at the Basant plant in Jalandhar, Punjab. Explore open roles and send an application.",
+      "image": ""
+    },
+    "contact": {
+      "title": "Contact the Team",
+      "description": "Request a quote, ask a question, apply for a role or discuss a supplier partnership. Contact the Basant engineering team in Jalandhar, India.",
+      "image": ""
+    },
+    "media": {
+      "title": "Media Room",
+      "description": "News, certifications, plant footage and technical guides from Basant Autotech LLP.",
+      "image": ""
+    },
+    "privacy": {
+      "title": "Privacy Policy",
+      "description": "How Basant Autotech LLP handles the information you send through this website.",
+      "image": ""
+    },
+    "terms": {
+      "title": "Terms and Conditions",
+      "description": "Terms and conditions for the use of the Basant Autotech LLP aerospace website.",
+      "image": ""
+    }
+  },
   "machines": [
     {
       "id": "variaxis-c600",
@@ -105,6 +192,7 @@
       "bestFor": "Housings, brackets, manifolds and other parts with features on several faces or compound angles.",
       "image": "/imgs/photos/mazak-variaxis-c600.webp",
       "alt": "Mazak VARIAXIS C-600 5-axis machining center with its pallet changer at the Basant plant",
+      "caption": "Mazak VARIAXIS C-600, Basant plant",
       "status": "Installed",
       "capacity": {
         "label": "Manufacturer maximum workpiece size",
@@ -121,6 +209,7 @@
       "bestFor": "Manifolds, blocks and repeat batches that benefit from fixtured, multi-pallet production.",
       "image": "/imgs/photos/haas-ec400.webp",
       "alt": "Haas EC-400 horizontal machining center with pallet pool at the Basant plant",
+      "caption": "Haas EC-400 with pallet pool, Basant plant",
       "status": "Installed",
       "capacity": {
         "label": "Manufacturer axis travels (X × Y × Z)",
@@ -137,6 +226,7 @@
       "bestFor": "First article inspection, in-process checks on critical features and final inspection reports.",
       "image": "/imgs/photos/cmm-room.webp",
       "alt": "Coordinate measuring machine in the inspection room at the Basant plant",
+      "caption": "CMM inspection room, Basant plant",
       "status": "Installed",
       "capacity": {
         "label": "Component size & measurement access",
@@ -291,6 +381,23 @@
         }
       }
     ],
+    "explore": {
+      "label": "Where to go next",
+      "title": [
+        "Find the detail",
+        "you need."
+      ]
+    },
+    "workflow": {
+      "label": "How the work runs",
+      "title": [
+        "One connected",
+        "engineering workflow."
+      ],
+      "text": "Start with a physical sample or engineering data. The process connects design intent, the machining route and the evidence required at inspection.",
+      "footnote": "The starting point and deliverables are agreed for your order.",
+      "button": "See the Process"
+    },
     "clients": {
       "label": "Clients",
       "title": "Who we work with",
@@ -298,6 +405,12 @@
       "items": []
     },
     "quality": {
+      "label": "Quality proof",
+      "title": [
+        "Measured against",
+        "your requirements."
+      ],
+      "caption": "Actual CMM inspection room · Basant plant",
       "text": "Certified by Intertek to AS9100:D and ISO 9001:2015 for the manufacture of precision machined components and assemblies. Inspection requirements and the documents supplied are agreed against your order.",
       "certificate": "0255722-00"
     }
@@ -679,6 +792,7 @@
           "bestFor": "Housings, brackets, manifolds and other parts with features on several faces or compound angles.",
           "image": "/imgs/photos/mazak-variaxis-c600.webp",
           "alt": "Mazak VARIAXIS C-600 5-axis machining center with its pallet changer at the Basant plant",
+          "caption": "Mazak VARIAXIS C-600, Basant plant",
           "status": "Installed",
           "capacity": {
             "label": "Manufacturer maximum workpiece size",
@@ -695,6 +809,7 @@
           "bestFor": "Manifolds, blocks and repeat batches that benefit from fixtured, multi-pallet production.",
           "image": "/imgs/photos/haas-ec400.webp",
           "alt": "Haas EC-400 horizontal machining center with pallet pool at the Basant plant",
+          "caption": "Haas EC-400 with pallet pool, Basant plant",
           "status": "Installed",
           "capacity": {
             "label": "Manufacturer axis travels (X × Y × Z)",
@@ -711,17 +826,13 @@
           "bestFor": "First article inspection, in-process checks on critical features and final inspection reports.",
           "image": "/imgs/photos/cmm-room.webp",
           "alt": "Coordinate measuring machine in the inspection room at the Basant plant",
+          "caption": "CMM inspection room, Basant plant",
           "status": "Installed",
           "capacity": {
             "label": "Component size & measurement access",
             "value": "Measuring volume and probe access reviewed against your drawing"
           }
         }
-      ],
-      "captions": [
-        "Mazak VARIAXIS C-600, Basant plant",
-        "Haas EC-400 with pallet pool, Basant plant",
-        "CMM inspection room, Basant plant"
       ]
     },
     "floor": {

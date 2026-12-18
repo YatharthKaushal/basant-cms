@@ -45,7 +45,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 const websiteOrigin = () => env('WEBSITE_ORIGIN', 'https://aerospace.synquic.tech').replace(/\/+$/, '');
 const csp = () => [
   "default-src 'none'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "font-src 'self'",
-  `img-src 'self' data: https://res.cloudinary.com ${websiteOrigin()}`, "media-src https://res.cloudinary.com",
+  `img-src 'self' data: blob: https://res.cloudinary.com ${websiteOrigin()}`, "media-src 'self' blob: https://res.cloudinary.com",
   "connect-src 'self' https://api.cloudinary.com", "form-action 'self'", "base-uri 'none'", "frame-ancestors 'none'",
 ].join('; ');
 const SECURITY = { 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'x-robots-tag': 'noindex, nofollow', 'referrer-policy': 'same-origin' };

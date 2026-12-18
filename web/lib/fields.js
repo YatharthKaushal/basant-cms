@@ -1,6 +1,9 @@
 // The generic editor: renders any entry from the schema the server sends. Values are edited in place; the editor never
 // guesses a field's kind. Paths ("social.0.href") are identical to the paths the server uses for its errors.
-import { h } from './ui.js';
+import { adjustMedia } from './crop.js';
+import { check, maxCrop, normalizeCrop, normalizeTrim, slotMaxSeconds, slotRange, slotRatio } from './media-spec.js';
+import { readSize, uploadFile } from './upload.js';
+import { bytes, h } from './ui.js';
 
 const clone = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -131,13 +134,21 @@ export function createEditor({ schema, defaults, value, sections, assetRefs, web
   }
 
   /* ---------------------------------------------------------- image/video */
+  // A picture or film slot. Whatever is chosen or uploaded goes through the crop dialog first, which shows the exact frame the
+  // website gives this slot; the crop is stored with the slot, so the site always gets a file of the right shape and size.
   function mediaField(node, holder, key, def, path) {
     const isVideo = node.kind === 'video';
+    const ratio = slotRatio(node);
+    const range = slotRange(node);
     const [aw, ah] = node.aspect;
-    const frame = h('div', { class: 'frame', style: `aspect-ratio:${aw} / ${ah}` });
+    const frame = h('div', { class: 'frame', style: `aspect-ratio:${ratio || 'auto'}${ratio ? '' : ';min-height:96px'}` });
     const caption = h('div', { class: 'hint' });
+    const fitNote = h('div', { class: 'hint' });
     const error = h('div', { class: 'error', role: 'alert', hidden: true });
+    const fileInput = h('input', { type: 'file', class: 'sr', accept: isVideo ? 'video/mp4,video/webm,video/quicktime' : 'image/jpeg,image/png,image/webp,image/avif', 'aria-label': `Upload a new ${node.kind}`, onchange: () => { const f = fileInput.files[0]; fileInput.value = ''; if (f) upload(f); } });
+    const uploadBtn = h('button', { class: 'btn btn--small', type: 'button', onclick: () => fileInput.click() }, `Upload new ${node.kind}`);
     const chooseBtn = h('button', { class: 'btn btn--small', type: 'button' }, 'Choose from library');
+    const adjustBtn = h('button', { class: 'btn btn--small', type: 'button', hidden: true }, isVideo ? 'Adjust clip and crop' : 'Adjust crop');
     const defaultBtn = h('button', { class: 'btn btn--small', type: 'button' }, 'Use site default');
     // the file shown now, in its original format: the library file when one is chosen, else the website's own file
     const downloadBtn = h('a', { class: 'btn btn--small', href: '#', hidden: true }, 'Download');
@@ -146,13 +157,26 @@ export function createEditor({ schema, defaults, value, sections, assetRefs, web
       const src = typeof def === 'string' ? def : def?.poster || def?.src;
       return src && /\.(webp|jpe?g|png|avif|svg)$/i.test(src) ? `${websiteOrigin}${src}` : '';
     };
+    const size = (ref) => (ref?.width && ref?.height ? { width: ref.width, height: ref.height } : null);
+    // the file laid out inside the frame the way the site will crop it
+    const placed = (ref, crop) => {
+      const dims = size(ref);
+      const src = ref.preview || ref.thumb;
+      if (!ratio || !dims || !ref.preview) return h('img', { src: ref.thumb, alt: ref.alt || '', loading: 'lazy', style: `object-fit:${ratio ? 'cover' : 'contain'}` });
+      const c = crop || maxCrop(dims.width, dims.height, ratio);
+      return h('img', { class: 'frame__crop', src, alt: ref.alt || '', style: `width:${100 / c.w}%;height:${100 / c.h}%;left:${(-c.x / c.w) * 100}%;top:${(-c.y / c.h) * 100}%` });
+    };
     const draw = () => {
       const current = holder[key];
       frame.replaceChildren();
+      fitNote.textContent = ''; fitNote.className = 'hint';
       const ref = current?.assetId ? refs[current.assetId] : null;
       if (current?.assetId && ref) {
-        frame.append(h('img', { src: ref.thumb, alt: ref.alt || '', loading: 'lazy' }));
-        caption.textContent = `From the library: ${ref.publicId.split('/').pop()}`;
+        frame.append(placed(ref, current.crop));
+        caption.textContent = `From the library: ${ref.publicId.split('/').pop()}${current.crop ? ' (cropped)' : ''}${current.trim ? ` (plays ${current.trim.start} to ${current.trim.end} s)` : ''}`;
+        const fit = size(ref) ? check(node, size(ref), current.crop ? normalizeCrop(node, size(ref), current.crop) : null) : null;
+        if (fit && fit.level !== 'ok') { fitNote.textContent = fit.message; fitNote.className = `error`; }
+        else if (isVideo && ref.duration && ref.duration > (slotMaxSeconds(node) || Infinity) && !current.trim) { fitNote.textContent = `This film is ${Math.round(ref.duration)} s long. The page plays at most ${slotMaxSeconds(node)} s, so the first ${slotMaxSeconds(node)} s are used. Use "Adjust clip" to pick another part.`; }
       } else if (current?.assetId) {
         frame.append(h('div', { class: 'frame__empty' }, 'This file was removed from the library. It will not publish.'));
         caption.textContent = 'Choose another file or use the site default.';
@@ -164,20 +188,67 @@ export function createEditor({ schema, defaults, value, sections, assetRefs, web
         caption.textContent = 'Using the site default.';
       }
       defaultBtn.hidden = !current;
+      adjustBtn.hidden = !(current?.assetId && ref) || !ratio;
       const href = current?.assetId ? (ref ? `/api/v1/assets/${current.assetId}/download` : '') : defaultFile() ? `/api/v1/export/site-file?path=${encodeURIComponent(defaultFile())}` : '';
       downloadBtn.hidden = !href; if (href) downloadBtn.setAttribute('href', href);
     };
-    chooseBtn.onclick = async () => {
-      const asset = await pickAsset(isVideo ? 'video' : 'image', holder[key]?.assetId);
-      if (!asset) return;
-      refs[asset.id] = { id: asset.id, thumb: asset.thumb, alt: asset.alt, publicId: asset.publicId, resourceType: asset.resourceType };
-      holder[key] = { assetId: asset.id };
-      draw();
+    const showError = (m) => { error.hidden = !m; error.textContent = m || ''; };
+    const remember = (asset) => { refs[asset.id] = { id: asset.id, thumb: asset.thumb, preview: asset.preview, width: asset.width, height: asset.height, duration: asset.duration, alt: asset.alt, publicId: asset.publicId, resourceType: asset.resourceType }; };
+    const finish = (asset, adjusted) => {
+      remember(asset);
+      holder[key] = { assetId: asset.id, ...(adjusted?.crop ? { crop: adjusted.crop } : {}), ...(adjusted?.trim ? { trim: adjusted.trim } : {}) };
+      showError(''); draw();
     };
-    defaultBtn.onclick = () => { holder[key] = null; draw(); };
+
+    // a file from the computer: read, check, position and crop it BEFORE anything is uploaded
+    async function upload(file) {
+      showError('');
+      if (!file.type.startsWith(`${node.kind}/`)) { showError(`This spot needs ${isVideo ? 'a video (MP4, WebM or MOV)' : 'a picture (JPG, PNG, WebP or AVIF)'}.`); return; }
+      if (file.size > (isVideo ? 100 : 10) * 1024 * 1024) { showError(`That file is ${bytes(file.size)}. ${isVideo ? 'Videos' : 'Pictures'} can be up to ${isVideo ? '100' : '10'} MB.`); return; }
+      let info;
+      try { info = await readSize(file); } catch (e) { showError(e.message); return; }
+      const fit = check(node, info, null);
+      if (fit.level === 'blocked') { URL.revokeObjectURL(info.url); showError(fit.message); return; }
+      let adjusted = { crop: null, trim: null };
+      if (ratio) {
+        adjusted = await adjustMedia({ node, source: { url: info.url, width: info.width, height: info.height, duration: info.duration }, title: `Position the ${node.kind} for “${node.label}”` });
+        if (!adjusted) { URL.revokeObjectURL(info.url); return; }
+      } else if (isVideo) { adjusted = { crop: null, trim: normalizeTrim(node, info.duration, null) }; }
+      URL.revokeObjectURL(info.url);
+      for (const b of [uploadBtn, chooseBtn, adjustBtn, defaultBtn]) b.disabled = true;
+      const res = await uploadFile(file, (text) => { caption.textContent = text; });
+      for (const b of [uploadBtn, chooseBtn, adjustBtn, defaultBtn]) b.disabled = false;
+      if (!res.ok) { showError(res.message); draw(); return; }
+      finish(res.asset, adjusted);
+    }
+    chooseBtn.onclick = async () => {
+      showError('');
+      const asset = await pickAsset(isVideo ? 'video' : 'image', holder[key]?.assetId, node);
+      if (!asset) return;
+      remember(asset);
+      const dims = size(refs[asset.id]);
+      const fit = dims ? check(node, dims, null) : { level: 'ok' };
+      if (fit.level === 'blocked') { showError(fit.message); return; }
+      let adjusted = { crop: null, trim: isVideo ? normalizeTrim(node, asset.duration, null) : null };
+      if (ratio) {
+        adjusted = await adjustMedia({ node, source: { url: asset.preview, width: asset.width, height: asset.height, duration: asset.duration }, title: `Position the ${node.kind} for “${node.label}”` });
+        if (!adjusted) return;
+      }
+      finish(asset, adjusted);
+    };
+    adjustBtn.onclick = async () => {
+      const current = holder[key]; const ref = current?.assetId ? refs[current.assetId] : null;
+      if (!ref || !ratio) return;
+      const adjusted = await adjustMedia({ node, source: { url: ref.preview, width: ref.width, height: ref.height, duration: ref.duration }, start: { crop: current.crop, trim: current.trim } });
+      if (adjusted) finish({ id: current.assetId, ...ref }, adjusted);
+    };
+    defaultBtn.onclick = () => { holder[key] = null; showError(''); draw(); };
     draw();
-    register(path, { setError(m) { error.hidden = !m; error.textContent = m || ''; }, focus() { chooseBtn.focus(); chooseBtn.scrollIntoView({ block: 'center' }); } });
-    return h('div', { class: 'field' }, h('span', { class: 'label' }, node.label), frame, caption, h('div', { class: 'row' }, chooseBtn, defaultBtn, downloadBtn), node.hint ? h('div', { class: 'hint' }, `${node.hint} Shown at ${aw}:${ah}.`) : h('div', { class: 'hint' }, `Shown at ${aw}:${ah}; the picture is cropped to fit.`), error);
+    register(path, { setError: showError, focus() { chooseBtn.focus(); chooseBtn.scrollIntoView({ block: 'center' }); } });
+    const spec = ratio
+      ? `Shown at ${aw}:${ah}${node.frame?.mode === 'declared' ? '' : ', as measured on the website'}; at least ${node.frame?.minWidth || 0} px wide is best.${isVideo ? ` Up to ${slotMaxSeconds(node)} s plays.` : ''}`
+      : `This spot keeps the picture's own shape, between ${range[0]}:1 and ${range[1]}:1; anything outside that is trimmed.`;
+    return h('div', { class: 'field' }, h('span', { class: 'label' }, node.label), frame, caption, fitNote, h('div', { class: 'row' }, uploadBtn, chooseBtn, adjustBtn, defaultBtn, downloadBtn, fileInput), node.hint ? h('div', { class: 'hint' }, node.hint) : null, h('div', { class: 'hint' }, spec), error);
   }
 
   /* -------------------------------------------------------------- group */
@@ -206,6 +277,7 @@ export function createEditor({ schema, defaults, value, sections, assetRefs, web
         const roKey = ['title', 'name', 'model', 'label'].find((k) => node.readonly?.includes(k));
         const title = String((roKey && defItem(item, i)?.[roKey]) || item[node.titleKey] || `${node.itemLabel} ${i + 1}`);
         const move = (delta) => { const j = i + delta; if (j < 0 || j >= items.length) return; [items[i], items[j]] = [items[j], items[i]]; draw(); };
+        const builtIn = !!node.keepDefaults && Array.isArray(def) && def.some((d) => d[node.idKey] === item[node.idKey]);
         const hiddenErr = h('div', { class: 'error', role: 'alert', hidden: true });
         register(join(join(path, i), 'visible'), { setError(m) { hiddenErr.hidden = !m; hiddenErr.textContent = m || ''; }, focus() { box.scrollIntoView({ block: 'center' }); } });
         const idErr = node.idKey ? h('div', { class: 'error', role: 'alert', hidden: true }) : null;
@@ -213,10 +285,11 @@ export function createEditor({ schema, defaults, value, sections, assetRefs, web
         const head = h('div', { class: 'item__head' },
           h('button', { class: 'item__title', type: 'button', 'aria-expanded': isOpen, onclick: () => { isOpen ? open.delete(id) : open.add(id); draw(); } }, title, h('small', null, `${isOpen ? 'Hide' : 'Edit'} details`)),
           item.visible === false ? h('span', { class: 'pill pill--g' }, 'Hidden') : null,
-          node.hide ? h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: item.visible !== false, onchange: (e) => { item.visible = e.target.checked; draw(); } }), 'Show') : null,
+          builtIn ? h('span', { class: 'pill pill--g' }, 'Built in') : null,
+          node.hide ? h('label', { class: 'switch', title: builtIn ? 'Other pages use this item, so it always stays on.' : null }, h('input', { type: 'checkbox', disabled: builtIn, checked: item.visible !== false, onchange: (e) => { item.visible = e.target.checked; draw(); } }), 'Show') : null,
           node.reorder ? h('button', { class: 'iconbtn', type: 'button', 'aria-label': `Move ${title} up`, disabled: i === 0, onclick: () => move(-1) }, '↑') : null,
           node.reorder ? h('button', { class: 'iconbtn', type: 'button', 'aria-label': `Move ${title} down`, disabled: i === items.length - 1, onclick: () => move(1) }, '↓') : null,
-          node.add ? h('button', { class: 'btn btn--small btn--danger', type: 'button', disabled: items.length <= node.min, onclick: () => { if (window.confirm(`Remove “${title}”?`)) { items.splice(i, 1); draw(); } } }, 'Remove') : null);
+          node.add && !builtIn ? h('button', { class: 'btn btn--small btn--danger', type: 'button', disabled: items.length <= node.min, onclick: () => { if (window.confirm(`Remove “${title}”?`)) { items.splice(i, 1); draw(); } } }, 'Remove') : null);
         const d = defItem(item, i);
         const body = isOpen ? h('div', { class: 'item__body' }, hiddenErr, idErr, Object.entries(node.item.fields).map(([k, child]) => mount(child, item, k, d?.[k], join(join(path, i), k)))) : null;
         return h('div', { class: `item${item.visible === false ? ' item--hidden' : ''}` }, head, body);

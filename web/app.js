@@ -2,6 +2,8 @@
 // every failed call is shown with the server's own message.
 import { api, describe, get, patch, post, put, del, setSignedOutHandler } from './lib/api.js';
 import { createEditor } from './lib/fields.js';
+import { check } from './lib/media-spec.js';
+import { ACCEPT, uploadFile } from './lib/upload.js';
 import { busy, bytes, clear, confirmBox, h, modal, toast, when } from './lib/ui.js';
 
 const root = document.getElementById('app');
@@ -333,15 +335,15 @@ async function openRestoreRelease(release, { onDone }) {
 }
 
 /* ----------------------------------------------------------- asset picking */
-export function pickAsset(type, currentId) {
+export function pickAsset(type, currentId, slot) {
   return new Promise((resolve) => {
     let done = false;
     const finish = (asset) => { if (!done) { done = true; dlg.close(); resolve(asset); } };
-    const dlg = modal(type === 'video' ? 'Choose a video' : 'Choose an image', libraryPanel({ type, currentId, onPick: finish }), { wide: true, onClose: () => { if (!done) { done = true; resolve(null); } } });
+    const dlg = modal(type === 'video' ? 'Choose a video' : 'Choose an image', libraryPanel({ type, currentId, slot, onPick: finish }), { wide: true, onClose: () => { if (!done) { done = true; resolve(null); } } });
   });
 }
 
-function libraryPanel({ type, currentId, onPick }) {
+function libraryPanel({ type, currentId, onPick, slot }) {
   const state = { type: type || '', q: '', before: null, cloudinary: true, items: [] };
   const grid = h('div', { class: 'library' });
   const status = h('div', { role: 'status' });
@@ -359,24 +361,28 @@ function libraryPanel({ type, currentId, onPick }) {
     if (!res.ok) { status.append(h('div', { class: 'note note--error', role: 'alert' }, describe(res.error, res.requestId), ' ', h('button', { class: 'btn btn--link', type: 'button', onclick: () => load(reset) }, 'Try again'))); return; }
     state.cloudinary = res.meta?.cloudinary !== false; state.before = res.meta?.cursor || null;
     note.hidden = state.cloudinary; note.textContent = state.cloudinary ? '' : 'File storage is not configured on the server, so new files cannot be uploaded. Files already in the library are still listed.';
-    drop.hidden = !state.cloudinary;
+    drop.hidden = !state.cloudinary || Boolean(slot); // choosing for a slot: new files go through that slot's own Upload button, which crops them first
     state.items.push(...res.data);
-    for (const a of res.data) grid.append(assetCard(a, { chosen: a.id === currentId, onPick, onChange: () => load(true) }));
+    for (const a of res.data) grid.append(assetCard(a, { chosen: a.id === currentId, onPick, slot, onChange: () => load(true) }));
     more.hidden = !state.before;
     if (!state.items.length) status.append(h('div', { class: 'empty' }, state.q ? 'No files match that search.' : 'No files yet. Upload one above.'));
   }
-  const drop = uploader((asset) => { state.items.unshift(asset); clear(status); grid.prepend(assetCard(asset, { chosen: false, onPick, onChange: () => load(true) })); });
-  const panel = h('div', { class: 'fields' }, note, drop, h('div', { class: 'row' }, h('div', { style: 'flex:1;min-width:200px' }, search), typeSel), status, grid, h('div', { class: 'row' }, more));
+  const drop = uploader((asset) => { state.items.unshift(asset); clear(status); grid.prepend(assetCard(asset, { chosen: false, onPick, slot, onChange: () => load(true) })); });
+  const slotNote = slot ? h('p', { class: 'hint' }, 'To add a new file, close this and use "Upload new" on the field: it shows the frame and crops the file before anything is uploaded. Files below are checked against this spot.') : null;
+  const panel = h('div', { class: 'fields' }, note, slotNote, drop, h('div', { class: 'row' }, h('div', { style: 'flex:1;min-width:200px' }, search), typeSel), status, grid, h('div', { class: 'row' }, more));
   load(true);
   return panel;
 }
 
-function assetCard(a, { chosen, onPick, onChange }) {
+function assetCard(a, { chosen, onPick, onChange, slot }) {
+  // when choosing for a slot: will this file look sharp in that spot?
+  const fit = slot && a.width && a.height ? check(slot, { width: a.width, height: a.height }, null) : null;
   const thumb = h('div', { class: 'asset__thumb' }, a.thumb ? h('img', { src: a.thumb, alt: a.alt || '', loading: 'lazy' }) : null);
   const name = a.publicId.split('/').pop();
   const body = [thumb, h('div', { class: 'asset__meta' }, h('strong', null, name), h('span', null, `${a.resourceType === 'video' ? 'Video' : 'Image'}${a.width ? ` · ${a.width}×${a.height}` : ''} · ${bytes(a.bytes)}`))];
-  const card = h('div', { class: `asset${chosen ? ' asset--chosen' : ''}` });
-  if (onPick) card.append(h('button', { class: 'pick', type: 'button', 'aria-label': `Use ${name}`, onclick: () => onPick(a) }, body));
+  if (fit && fit.level !== 'ok') body.push(h('div', { class: 'asset__meta' }, h('span', { class: `fit fit--${fit.level}` }, fit.level === 'blocked' ? 'Too small for this spot' : 'A little small for this spot')));
+  const card = h('div', { class: `asset${chosen ? ' asset--chosen' : ''}${fit?.level === 'blocked' ? ' asset--blocked' : ''}` });
+  if (onPick) card.append(h('button', { class: 'pick', type: 'button', 'aria-label': `Use ${name}`, onclick: () => (fit?.level === 'blocked' ? toast(fit.message, 'error') : onPick(a)) }, body));
   else card.append(...body);
   card.append(h('div', { class: 'asset__meta' }, h('div', { class: 'row' },
     h('button', { class: 'btn btn--small', type: 'button', onclick: () => editAlt(a, onChange) }, a.alt ? 'Edit description' : 'Add description'),
@@ -401,7 +407,7 @@ async function removeAsset(a, done) {
 
 /* ------------------------------------------------------------------ uploads */
 function uploader(onDone) {
-  const input = h('input', { type: 'file', multiple: true, accept: 'image/jpeg,image/png,image/webp,image/avif,video/mp4,video/webm,video/quicktime', class: 'sr', onchange: () => take(input.files) });
+  const input = h('input', { type: 'file', multiple: true, accept: ACCEPT, class: 'sr', onchange: () => take(input.files) });
   const list = h('div', { class: 'uploads' });
   const zone = h('div', { class: 'drop', ondragover: (e) => { e.preventDefault(); zone.classList.add('drop--over'); }, ondragleave: () => zone.classList.remove('drop--over'), ondrop: (e) => { e.preventDefault(); zone.classList.remove('drop--over'); take(e.dataTransfer.files); } },
     h('p', null, h('strong', null, 'Drop files here'), ' or '), h('button', { class: 'btn btn--small', type: 'button', onclick: () => input.click() }, 'Choose files'),
@@ -411,30 +417,13 @@ function uploader(onDone) {
     input.value = '';
   }
   async function one(file) {
-    const resourceType = file.type.startsWith('video/') ? 'video' : 'image';
     const bar = h('div', null); const line = h('div', { class: 'upload' }, h('div', { class: 'row row--between' }, h('strong', null, file.name), h('span', null, 'Checking…')), h('div', { class: 'progress' }, bar));
     list.append(line);
     const set = (text, pct, bad) => { line.firstChild.lastChild.textContent = text; if (pct !== undefined) bar.style.width = `${pct}%`; if (bad) line.firstChild.lastChild.className = 'error'; };
-    const sign = await post('/assets/sign', { resourceType, filename: file.name, bytes: file.size, mime: file.type });
-    if (!sign.ok) { set(describe(sign.error, sign.requestId), 0, true); return; }
-    const form = new FormData();
-    for (const [k, v] of Object.entries(sign.data.fields)) form.append(k, v);
-    form.append('file', file);
-    const sent = await new Promise((resolve) => {
-      const xhr = new XMLHttpRequest();
-      xhr.open('POST', sign.data.uploadUrl);
-      xhr.upload.onprogress = (e) => e.lengthComputable && set(`Uploading ${Math.round((e.loaded / e.total) * 100)}%`, (e.loaded / e.total) * 100);
-      xhr.onerror = () => resolve({ ok: false, message: 'The upload could not reach file storage. Check your connection and try again.' });
-      xhr.onabort = () => resolve({ ok: false, message: 'The upload was cancelled.' });
-      xhr.onload = () => { let b = null; try { b = JSON.parse(xhr.responseText); } catch { /* ignore */ } resolve(xhr.status >= 200 && xhr.status < 300 ? { ok: true } : { ok: false, message: b?.error?.message ? `File storage refused the upload: ${b.error.message}` : `File storage refused the upload (HTTP ${xhr.status}).` }); };
-      xhr.send(form);
-    });
-    if (!sent.ok) { set(sent.message, 0, true); return; }
-    set('Saving…', 100);
-    const reg = await post('/assets', { publicId: sign.data.publicId, resourceType });
-    if (!reg.ok) { set(describe(reg.error, reg.requestId), 0, true); return; }
+    const res = await uploadFile(file, (text, pct) => set(text, pct));
+    if (!res.ok) { set(res.message, 0, true); return; }
     set('Done', 100); setTimeout(() => line.remove(), 2500);
-    onDone(reg.data);
+    onDone(res.asset);
   }
   return zone;
 }
