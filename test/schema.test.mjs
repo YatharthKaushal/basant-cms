@@ -102,3 +102,43 @@ test('collections that allow adding keep ids unique and enforce min and max', ()
   assert.equal(schema.root.fields.items.add, false); // adding needs an annotation, so by default a list is only editable
   assert.ok(deepEqual({ a: [1, { b: 2 }] }, { a: [1, { b: 2 }] }));
 });
+
+test('social links are positional: they cannot be hidden, reordered, added or removed, only edited', () => {
+  const social = schemas.site.root.fields.social;
+  assert.equal(social.positional, true);
+  assert.deepEqual([social.reorder, social.hide, social.add], [false, false, false]);
+  const base = () => effective(schemas.site.root, defaults.site, undefined);
+  let v = base(); v.social[1].visible = false;
+  assert.ok(check('site', v).errors['social.1.visible']);
+  v = base(); v.social.pop();
+  assert.ok(check('site', v).errors.social);
+  v = base(); v.social.push({ visible: true, href: 'https://example.com' });
+  assert.ok(check('site', v).errors.social);
+  v = base(); v.social[0].href = 'https://in.linkedin.com/company/other';
+  const r = check('site', v);
+  assert.equal(r.ok, true);
+  const snap = toSnapshot(schemas.site.root, defaults.site, sparsify(schemas.site.root, defaults.site, r.clean), { assets: new Map(), warnings: [] });
+  assert.equal(snap.social[0].href, 'https://in.linkedin.com/company/other');
+  assert.equal(snap.social[0].name, 'LinkedIn'); assert.equal(snap.social[0].icon, 'linkedin'); // name and icon stay with their position
+});
+
+test('a field that is optional only because another item lacks it is still required where its own default has a value', () => {
+  // validLabel exists only on the ZED certificate; the other two have none
+  const fresh = () => effective(schemas.certifications.root, defaults.certifications, undefined);
+  let v = fresh(); v[2].validLabel = '   ';
+  assert.ok(check('certifications', v).errors['2.validLabel'], 'ZED has a validity label, so it cannot be cleared (the site would drop the whole item)');
+  v = fresh(); v[0].validLabel = '';
+  assert.equal(check('certifications', v).ok, true, 'AS9100 has none by default, so empty is fine');
+  v = fresh(); v[0].standard = '   ';
+  assert.ok(check('certifications', v).errors['0.standard']);
+});
+
+test('a picture or video slot must state the frame it fills', async () => {
+  const { ANNOTATIONS } = await import('../lib/annotations.mjs');
+  ANNOTATIONS.demo3 = { fields: { photo: { kind: 'image' } } };
+  assert.throws(() => buildSchema('demo3', { photo: null }), /needs an aspect/);
+  ANNOTATIONS.demo3 = { fields: { photo: { kind: 'image', aspect: [4, 5] } } };
+  const schema = buildSchema('demo3', { photo: null });
+  assert.deepEqual(schema.root.fields.photo.aspect, [4, 5]);
+  delete ANNOTATIONS.demo3;
+});

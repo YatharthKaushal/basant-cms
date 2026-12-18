@@ -229,10 +229,14 @@ t('a file used by an entry cannot be deleted; once unused it can', async () => {
   assert.equal((await call('DELETE', `/api/v1/assets/${assetId}`)).status, 404);
 });
 
-t('logging in too often is rate limited with Retry-After', async () => {
+t('logging in too often is rate limited with Retry-After, even when the forwarded address changes each time', async () => {
   let last;
   for (let i = 0; i < 11; i++) last = await call('POST', '/api/v1/auth/login', { username: 'limited', password: 'wrong' }, { cookie: '' });
   assert.equal(last.status, 429); assert.equal(last.json.error.code, 'RATE_LIMITED'); assert.ok(last.headers.get('retry-after'));
+  for (let i = 0; i < 40; i++) last = await call('POST', '/api/v1/auth/login', { username: 'rotating', password: 'wrong' }, { cookie: '', headers: { 'x-forwarded-for': `10.0.${i}.1` } });
+  assert.equal(last.status, 429, 'rotating the address must not reset the per-username limit');
+  const ok = await call('POST', '/api/v1/auth/login', { username: 'tester', password: 'test-password-1234' }, { cookie: '' });
+  assert.equal(ok.status, 200, 'another username is not affected');
 });
 
 t('signing out ends the session', async () => {
