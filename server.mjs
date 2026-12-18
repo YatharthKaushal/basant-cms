@@ -12,7 +12,7 @@ import { defaults, loadDefaults } from './lib/defaults.mjs';
 import { COOLDOWN_SECONDS, deployConfigured, triggerDeploy } from './lib/deploy.mjs';
 import { env } from './lib/env.mjs';
 import { getEntry, listEntries, resetEntry, saveEntry } from './lib/entries.mjs';
-import { downloadUrlFor, streamEntriesExport, streamLibraryExport } from './lib/export.mjs';
+import { downloadUrlFor, streamEntriesExport, streamLibraryExport, streamSiteFile } from './lib/export.mjs';
 import { listHistory, restoreRelease, restoreRevision } from './lib/history.mjs';
 import { latestSnapshot, listReleases, publish, retryDeploy } from './lib/releases.mjs';
 
@@ -188,6 +188,11 @@ async function api(req, res, requestId, pathname) {
     const location = await downloadUrlFor(m[0]);
     res.writeHead(302, { location, 'cache-control': 'no-store' });
     return res.end();
+  }
+  if (pathname === '/api/v1/export/site-file') {
+    only('GET');
+    await authorize(req, 'content:read');
+    return streamSiteFile(res, new URL(req.url, 'http://x').searchParams.get('path') || '');
   }
   if (pathname === '/api/v1/export/files') {
     only('GET');

@@ -89,3 +89,9 @@ test('files are fetched into the zip; one that cannot be fetched is reported and
   const out = readZip(Buffer.concat(parts));
   assert.deepEqual(Object.keys(out), ['media/ok.bin']);
 });
+
+test('fields the editor never changes (a social link\'s name and icon) are still in the export', () => {
+  const { entries } = collectEntries(['site'], new Map(), new Map(), true);
+  assert.equal(entries.site.content.social[0].name, 'LinkedIn');
+  assert.equal(entries.site.content.social[0].icon, 'linkedin');
+});

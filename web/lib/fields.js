@@ -139,6 +139,9 @@ export function createEditor({ schema, defaults, value, sections, assetRefs, web
     const error = h('div', { class: 'error', role: 'alert', hidden: true });
     const chooseBtn = h('button', { class: 'btn btn--small', type: 'button' }, 'Choose from library');
     const defaultBtn = h('button', { class: 'btn btn--small', type: 'button' }, 'Use site default');
+    // the file shown now, in its original format: the library file when one is chosen, else the website's own file
+    const downloadBtn = h('a', { class: 'btn btn--small', href: '#', hidden: true }, 'Download');
+    const defaultFile = () => { const src = typeof def === 'string' ? def : def?.src; return src && src.startsWith('/') ? src : ''; };
     const defaultSrc = () => {
       const src = typeof def === 'string' ? def : def?.poster || def?.src;
       return src && /\.(webp|jpe?g|png|avif|svg)$/i.test(src) ? `${websiteOrigin}${src}` : '';
@@ -161,6 +164,8 @@ export function createEditor({ schema, defaults, value, sections, assetRefs, web
         caption.textContent = 'Using the site default.';
       }
       defaultBtn.hidden = !current;
+      const href = current?.assetId ? (ref ? `/api/v1/assets/${current.assetId}/download` : '') : defaultFile() ? `/api/v1/export/site-file?path=${encodeURIComponent(defaultFile())}` : '';
+      downloadBtn.hidden = !href; if (href) downloadBtn.setAttribute('href', href);
     };
     chooseBtn.onclick = async () => {
       const asset = await pickAsset(isVideo ? 'video' : 'image', holder[key]?.assetId);
@@ -172,7 +177,7 @@ export function createEditor({ schema, defaults, value, sections, assetRefs, web
     defaultBtn.onclick = () => { holder[key] = null; draw(); };
     draw();
     register(path, { setError(m) { error.hidden = !m; error.textContent = m || ''; }, focus() { chooseBtn.focus(); chooseBtn.scrollIntoView({ block: 'center' }); } });
-    return h('div', { class: 'field' }, h('span', { class: 'label' }, node.label), frame, caption, h('div', { class: 'row' }, chooseBtn, defaultBtn), node.hint ? h('div', { class: 'hint' }, `${node.hint} Shown at ${aw}:${ah}.`) : h('div', { class: 'hint' }, `Shown at ${aw}:${ah}; the picture is cropped to fit.`), error);
+    return h('div', { class: 'field' }, h('span', { class: 'label' }, node.label), frame, caption, h('div', { class: 'row' }, chooseBtn, defaultBtn, downloadBtn), node.hint ? h('div', { class: 'hint' }, `${node.hint} Shown at ${aw}:${ah}.`) : h('div', { class: 'hint' }, `Shown at ${aw}:${ah}; the picture is cropped to fit.`), error);
   }
 
   /* -------------------------------------------------------------- group */

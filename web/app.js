@@ -441,7 +441,10 @@ function uploader(onDone) {
 
 function assetsScreen(view) {
   document.title = 'Files · Basant CMS';
-  view.append(h('div', { class: 'head' }, h('div', null, h('h1', null, 'Files'), h('p', { class: 'lede' }, 'Photos and videos for the website. Choose them from the page editors; the website crops each one to the same frame as the picture it replaces.')), h('div', { class: 'actions' }, h('a', { class: 'btn', href: '/api/v1/export/files', title: 'Every file in its original format, with an index' }, 'Download all files (.zip)'))), libraryPanel({ type: '', currentId: null, onPick: null }));
+  // offered only once the library has a file: with none, there is nothing to download
+  const dlAll = h('a', { class: 'btn', href: '/api/v1/export/files', title: 'Every file in its original format, with an index', hidden: true }, 'Download all files (.zip)');
+  get('/assets').then((r) => { if (r.ok && r.data.length) dlAll.hidden = false; });
+  view.append(h('div', { class: 'head' }, h('div', null, h('h1', null, 'Files'), h('p', { class: 'lede' }, 'Photos and videos for the website. Choose them from the page editors; the website crops each one to the same frame as the picture it replaces.')), h('div', { class: 'actions' }, dlAll)), libraryPanel({ type: '', currentId: null, onPick: null }));
 }
 
 /* ------------------------------------------------------------- publishing */
