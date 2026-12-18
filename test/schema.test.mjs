@@ -142,3 +142,34 @@ test('a picture or video slot must state the frame it fills', async () => {
   assert.deepEqual(schema.root.fields.photo.aspect, [4, 5]);
   delete ANNOTATIONS.demo3;
 });
+
+test('footer social cards, enquiry band, contact, services, media room and client logos are editable', () => {
+  const site = schemas.site.root.fields;
+  assert.equal(site.social.item.fields.image.kind, 'image');
+  assert.equal(site.social.item.fields.text.kind, 'text');
+  assert.equal(site.enquiryImage.kind, 'image');
+  for (const key of ['services', 'contact', 'media']) assert.ok(schemas[key], `${key} has an editor`);
+  assert.equal(schemas.contact.root.fields.photo.fields.image.kind, 'image');
+  assert.equal(schemas.services.root.fields.items.fixed, true);
+  assert.equal(schemas.services.root.fields.items.item.fields.image.kind, 'image');
+  assert.equal(schemas.media.root.fields.announcements.add, true);
+  assert.equal(schemas.media.root.fields.concept.fields.items.add, true);
+  assert.equal(schemas.media.root.fields.concept.fields.items.item.fields.video.kind, 'video');
+  assert.equal(schemas.media.root.fields.tv.fields.clips.fixed, true);
+  // client logos start empty: an editor can add a client, and an empty list stores nothing
+  const clients = schemas.home.root.fields.clients.fields.items;
+  assert.equal(clients.add, true);
+  assert.deepEqual(defaults.home.clients.items, []);
+  const home = effective(schemas.home.root, defaults.home, undefined);
+  home.clients.items = [{ name: 'Acme Ltd', logo: null, href: '', visible: true }];
+  const res = check('home', home);
+  assert.equal(res.ok, true, JSON.stringify(res.errors));
+  assert.equal(sparsify(schemas.home.root, defaults.home, res.clean).clients.items[0].name, 'Acme Ltd');
+  // an announcement needs a title and text but no date, photo or link
+  const media = effective(schemas.media.root, defaults.media, undefined);
+  media.announcements = [{ title: 'A new plant visit', date: '', text: 'Details.', image: null, linkLabel: '', linkHref: '', visible: true }];
+  const m = check('media', media);
+  assert.equal(m.ok, true, JSON.stringify(m.errors));
+  media.announcements[0].date = '2026-13-45';
+  assert.ok(check('media', media).errors['announcements.0.date']);
+});

@@ -12,6 +12,7 @@ import { defaults, loadDefaults } from './lib/defaults.mjs';
 import { COOLDOWN_SECONDS, deployConfigured, triggerDeploy } from './lib/deploy.mjs';
 import { env } from './lib/env.mjs';
 import { getEntry, listEntries, resetEntry, saveEntry } from './lib/entries.mjs';
+import { downloadUrlFor, streamEntriesExport, streamLibraryExport } from './lib/export.mjs';
 import { listHistory, restoreRelease, restoreRevision } from './lib/history.mjs';
 import { latestSnapshot, listReleases, publish, retryDeploy } from './lib/releases.mjs';
 
@@ -180,6 +181,26 @@ async function api(req, res, requestId, pathname) {
     only('POST');
     await authorize(req, 'assets:write');
     return ok(res, requestId, assets.signUpload((await readJson(req)) ?? {}));
+  }
+  if ((m = match(pathname, /^\/api\/v1\/assets\/([A-Za-z0-9_-]+)\/download$/))) {
+    only('GET');
+    await authorize(req, 'assets:read');
+    const location = await downloadUrlFor(m[0]);
+    res.writeHead(302, { location, 'cache-control': 'no-store' });
+    return res.end();
+  }
+  if (pathname === '/api/v1/export/files') {
+    only('GET');
+    const user = await authorize(req, 'assets:read');
+    return streamLibraryExport(res, user);
+  }
+  if (pathname === '/api/v1/export') {
+    only('GET');
+    const user = await authorize(req, 'content:read');
+    const url = new URL(req.url, 'http://x');
+    const keys = (url.searchParams.get('entries') || '').split(',').map((k) => k.trim()).filter(Boolean);
+    if (keys.some((k) => !/^[a-z0-9-]+$/.test(k))) throw new AppError('VALIDATION_FAILED', 'Name the pages to export by their keys, separated by commas, or leave it out for all pages.');
+    return streamEntriesExport(res, user, { keys, withMedia: url.searchParams.get('media') !== '0' });
   }
   if ((m = match(pathname, /^\/api\/v1\/assets\/([A-Za-z0-9_-]+)$/))) {
     only('PATCH', 'DELETE');

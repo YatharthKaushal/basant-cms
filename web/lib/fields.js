@@ -197,7 +197,9 @@ export function createEditor({ schema, defaults, value, sections, assetRefs, web
       box.replaceChildren(...[...items.map((item, i) => {
         const id = itemKey(item, i);
         const isOpen = open.has(id);
-        const title = String(item[node.titleKey] || `${node.itemLabel} ${i + 1}`);
+        // a positional list keeps its names in the website's content (a social link's platform): show that, not the first editable field
+        const roKey = ['title', 'name', 'model', 'label'].find((k) => node.readonly?.includes(k));
+        const title = String((roKey && defItem(item, i)?.[roKey]) || item[node.titleKey] || `${node.itemLabel} ${i + 1}`);
         const move = (delta) => { const j = i + delta; if (j < 0 || j >= items.length) return; [items[i], items[j]] = [items[j], items[i]]; draw(); };
         const hiddenErr = h('div', { class: 'error', role: 'alert', hidden: true });
         register(join(join(path, i), 'visible'), { setError(m) { hiddenErr.hidden = !m; hiddenErr.textContent = m || ''; }, focus() { box.scrollIntoView({ block: 'center' }); } });

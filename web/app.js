@@ -160,13 +160,26 @@ function loginScreen() {
 function dashboard(view) {
   document.title = 'Overview · Basant CMS';
   const pending = S.entries.filter((e) => e.unpublished);
-  view.append(h('div', { class: 'head' }, h('div', null, h('h1', null, 'Overview'), h('p', { class: 'lede' }, 'Pick what to edit. Nothing reaches the website until you publish.')), h('div', { class: 'actions' }, h('button', { class: 'btn btn--primary', type: 'button', onclick: openPublish }, pending.length ? `Publish ${pending.length} change${pending.length === 1 ? '' : 's'}` : 'Publish'))));
+  view.append(h('div', { class: 'head' }, h('div', null, h('h1', null, 'Overview'), h('p', { class: 'lede' }, 'Pick what to edit. Nothing reaches the website until you publish.')), h('div', { class: 'actions' }, h('button', { class: 'btn', type: 'button', onclick: () => openExport({}) }, 'Export'), h('button', { class: 'btn btn--primary', type: 'button', onclick: openPublish }, pending.length ? `Publish ${pending.length} change${pending.length === 1 ? '' : 's'}` : 'Publish'))));
   if (!S.entries.length) { view.append(h('div', { class: 'empty' }, 'Nothing to edit yet. Reload the page to try again.')); return; }
   const grid = h('div', { class: 'fields' });
   for (const e of S.entries) {
     grid.append(h('div', { class: 'card', style: 'margin:0' }, h('div', { class: 'row row--between' }, h('h2', null, link(`/e/${e.key}`, e.title)), e.unpublished ? h('span', { class: 'pill pill--y' }, 'Unpublished') : e.edited ? h('span', { class: 'pill pill--ok' }, 'Published') : h('span', { class: 'pill pill--g' }, 'Site default')), h('p', { class: 'lede' }, e.description), h('p', { class: 'hint', style: 'margin-top:8px' }, e.updatedAt ? `Last saved ${when(e.updatedAt)} by ${e.updatedBy}` : 'Never edited: the website shows its built-in content.')));
   }
   view.append(grid);
+}
+
+/* ------------------------------------------------------------------ export */
+// Plain links: the browser downloads the answer (the server sends it as an attachment), so nothing is held in memory here.
+function openExport({ key, title }) {
+  const q = key ? `entries=${encodeURIComponent(key)}&` : '';
+  const what = key ? `“${title}”` : 'every page';
+  const option = (label, text, href) => h('div', { class: 'card', style: 'margin:0' }, h('div', { class: 'row row--between' }, h('div', null, h('strong', null, label), h('p', { class: 'hint', style: 'margin-top:4px' }, text)), h('a', { class: 'btn btn--small btn--primary', href }, 'Download')));
+  modal(key ? `Export: ${title}` : 'Export', h('div', { class: 'fields' },
+    h('p', { class: 'hint' }, 'What you download is what the CMS shows now: your edits over the website’s own content, saved or not yet published.'),
+    option('Content and media (.zip)', `The text and settings of ${what} in content.json, with an index, and every picture and film it shows in its original format. Large films make this download take a while.`, `/api/v1/export?${q}media=1`),
+    option('Content only (.json)', `The same content.json for ${what}, without the picture and film files.`, `/api/v1/export?${q}media=0`),
+    key ? null : option('All files in the library (.zip)', 'Every uploaded photo and video in its original format, with an index of descriptions and sizes.', '/api/v1/export/files')));
 }
 
 /* ------------------------------------------------------------------ editor */
@@ -196,6 +209,7 @@ async function editor(key) {
     S.dirtyGuard = null; toast('Reset to the website defaults.'); await refreshEntries(); editor(key);
   } }, 'Reset the whole page to defaults');
 
+  const exportBtn = h('button', { class: 'btn', type: 'button', onclick: () => openExport({ key, title: data.schema.title }) }, 'Export');
   const historyBtn = h('button', { class: 'btn', type: 'button', onclick: () => openHistory(key, data.schema.title, { dirty: ed.isDirty, onRestored: () => { S.dirtyGuard = null; refreshEntries().then(() => editor(key)); } }) }, 'History');
 
   const guard = () => !ed.isDirty() || window.confirm('You have unsaved changes on this page. Leave without saving?');
@@ -239,7 +253,7 @@ async function editor(key) {
 
   clear(view).append(
     h('div', { class: 'crumb' }, link('/', 'Overview'), ' / ', data.schema.group),
-    h('div', { class: 'head' }, h('div', null, h('h1', null, data.schema.title), data.schema.description ? h('p', { class: 'lede' }, data.schema.description) : null), h('div', { class: 'actions' }, historyBtn, resetAll)),
+    h('div', { class: 'head' }, h('div', null, h('h1', null, data.schema.title), data.schema.description ? h('p', { class: 'lede' }, data.schema.description) : null), h('div', { class: 'actions' }, exportBtn, historyBtn, resetAll)),
     summary, conflict, ed.el,
     h('div', { class: 'savebar' }, status, h('div', { class: 'row' }, revertBtn, saveBtn)));
 }
@@ -366,6 +380,7 @@ function assetCard(a, { chosen, onPick, onChange }) {
   else card.append(...body);
   card.append(h('div', { class: 'asset__meta' }, h('div', { class: 'row' },
     h('button', { class: 'btn btn--small', type: 'button', onclick: () => editAlt(a, onChange) }, a.alt ? 'Edit description' : 'Add description'),
+    h('a', { class: 'btn btn--small', href: `/api/v1/assets/${a.id}/download`, 'aria-label': `Download ${name} in its original format`, title: 'Download the original file' }, 'Download'),
     h('button', { class: 'btn btn--small btn--danger', type: 'button', onclick: () => removeAsset(a, onChange) }, 'Delete'))));
   return card;
 }
@@ -426,7 +441,7 @@ function uploader(onDone) {
 
 function assetsScreen(view) {
   document.title = 'Files · Basant CMS';
-  view.append(h('div', { class: 'head' }, h('div', null, h('h1', null, 'Files'), h('p', { class: 'lede' }, 'Photos and videos for the website. Choose them from the page editors; the website crops each one to the same frame as the picture it replaces.'))), libraryPanel({ type: '', currentId: null, onPick: null }));
+  view.append(h('div', { class: 'head' }, h('div', null, h('h1', null, 'Files'), h('p', { class: 'lede' }, 'Photos and videos for the website. Choose them from the page editors; the website crops each one to the same frame as the picture it replaces.')), h('div', { class: 'actions' }, h('a', { class: 'btn', href: '/api/v1/export/files', title: 'Every file in its original format, with an index' }, 'Download all files (.zip)'))), libraryPanel({ type: '', currentId: null, onPick: null }));
 }
 
 /* ------------------------------------------------------------- publishing */

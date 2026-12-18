@@ -32,19 +32,29 @@
       {
         "name": "LinkedIn",
         "href": "https://in.linkedin.com/company/basant-autotech",
-        "icon": "linkedin"
+        "icon": "linkedin",
+        "image": "/imgs/photos/factory-front.webp",
+        "imageAlt": "Basant plant exterior in Jalandhar",
+        "text": "Company and engineering updates"
       },
       {
         "name": "X",
         "href": "https://x.com/BasantAutotech",
-        "icon": "x"
+        "icon": "x",
+        "image": "/imgs/photos/mazak-operator.webp",
+        "imageAlt": "Machinist working at a Basant machining center",
+        "text": "News from Basant"
       },
       {
         "name": "Facebook",
         "href": "https://www.facebook.com/p/Basant-Autotech-LLP-100088250989515/",
-        "icon": "facebook"
+        "icon": "facebook",
+        "image": "/imgs/photos/shop-floor.webp",
+        "imageAlt": "Manufacturing floor at the Basant plant",
+        "text": "People, plant and manufacturing"
       }
     ],
+    "enquiryImage": "/imgs/photos/machine-shop.webp",
     "leadership": [
       {
         "name": "Tushar Jain",
@@ -281,6 +291,12 @@
         }
       }
     ],
+    "clients": {
+      "label": "Clients",
+      "title": "Who we work with",
+      "text": "Companies that trust Basant with their precision components.",
+      "items": []
+    },
     "quality": {
       "text": "Certified by Intertek to AS9100:D and ISO 9001:2015 for the manufacture of precision machined components and assemblies. Inspection requirements and the documents supplied are agreed against your order.",
       "certificate": "0255722-00"
@@ -1278,6 +1294,210 @@
         "A vacancy application is linked to a specific listed role. An open application introduces your skills when there is no matching vacancy; students can send a CNC internship enquiry."
       ],
       "general": "General application"
+    }
+  },
+  "services": {
+    "hero": {
+      "title": [
+        "Engineering services.",
+        "From sample to solution."
+      ],
+      "lead": "Start with the service you need: 3D scanning, CAD modelling, reverse engineering or 3D printing. Combine them with machining and inspection when your project needs a complete route."
+    },
+    "items": [
+      {
+        "id": "3d-scanning",
+        "title": "3D scanning",
+        "image": {
+          "src": "/imgs/web/industrial-3d-scanning.webp",
+          "width": 1024,
+          "height": 574,
+          "srcSet": "/imgs/web/industrial-3d-scanning-480.webp 480w, /imgs/web/industrial-3d-scanning-800.webp 800w, /imgs/web/industrial-3d-scanning.webp 1024w",
+          "alt": "An industrial 3D scanner beside a workstation displaying scanned cylindrical geometry",
+          "title": "Dell Precision laptop and Steinbichler 3D scanner",
+          "author": "Jakub Rychecký",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dell_Precision_laptop_and_Steinbichler_3D_scanner.jpg",
+          "license": "CC BY 2.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/2.0/"
+        },
+        "text": "Capture the geometry of a physical component with Hexagon scanning as the starting point for dimensional comparison or reverse engineering.",
+        "input": "A physical component, the features to capture and the intended use of the scan.",
+        "output": "Scan data in the agreed format, with alignment and measurement scope defined before work begins."
+      },
+      {
+        "id": "cad",
+        "title": "CAD modelling",
+        "image": {
+          "src": "/imgs/web/cad-to-component.webp",
+          "width": 1254,
+          "height": 1618,
+          "srcSet": "/imgs/web/cad-to-component-480.webp 480w, /imgs/web/cad-to-component-800.webp 800w, /imgs/web/cad-to-component.webp 1254w",
+          "objectPosition": "50% 22%",
+          "alt": "A CAD model above the corresponding machined metal component",
+          "title": "CAD model and CNC machined part",
+          "author": "Mike1024",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:CAD_model_and_CNC_machined_part.PNG",
+          "license": "Public domain",
+          "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+        },
+        "text": "Turn a design brief, drawing or measured geometry into a digital model that supports the next engineering step.",
+        "input": "Your drawing, model, design brief or measured sample, including functional interfaces.",
+        "output": "A CAD model and drawing deliverables agreed for the project, with revisions identified."
+      },
+      {
+        "id": "reverse-engineering",
+        "title": "Reverse engineering",
+        "image": {
+          "src": "/imgs/web/machined-housing.webp",
+          "width": 1280,
+          "height": 956,
+          "srcSet": "/imgs/web/machined-housing-480.webp 480w, /imgs/web/machined-housing-800.webp 800w, /imgs/web/machined-housing.webp 1280w",
+          "alt": "A machined cylindrical metal component with a large bore and angled openings",
+          "title": "Componente mecanizado",
+          "author": "Albertollopisrosa",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Componente_mecanizado.JPG",
+          "license": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+        },
+        "text": "Reconstruct a component from a sample when usable engineering data is missing. Measurement is combined with review of design intent and function.",
+        "input": "The sample, its assembly context, material information and any available legacy drawings.",
+        "output": "Reconstructed CAD and agreed drawings, with critical features and assumptions reviewed together."
+      },
+      {
+        "id": "3d-printing",
+        "title": "3D printing & prototyping",
+        "image": {
+          "src": "/imgs/web/prototype-printing.webp",
+          "width": 1280,
+          "height": 854,
+          "srcSet": "/imgs/web/prototype-printing-480.webp 480w, /imgs/web/prototype-printing-800.webp 800w, /imgs/web/prototype-printing.webp 1280w",
+          "alt": "A filament 3D printer building a small plastic prototype layer by layer",
+          "title": "Close-Up of 3D Printer in Action",
+          "author": "Jakub Zerdzicki",
+          "sourceUrl": "https://www.pexels.com/photo/close-up-of-3d-printer-in-action-33977799/",
+          "license": "Pexels License",
+          "licenseUrl": "https://www.pexels.com/license/"
+        },
+        "text": "Check form, fit and assembly with a prototype before committing to production. Printing process and material are selected around what the prototype must demonstrate.",
+        "input": "Your model or sample, quantity, assembly interfaces and the purpose of the prototype.",
+        "output": "A prototype made by the agreed route; functional requirements may call for a machined part."
+      }
+    ]
+  },
+  "contact": {
+    "hero": {
+      "label": "Contact",
+      "title": [
+        "Let’s make",
+        "your next part."
+      ],
+      "lead": "A drawing, a physical sample or an engineering question: tell us what you need.",
+      "text": "Request a quotation, ask a question, apply for a role or introduce your business. Choose the enquiry that fits and the form will guide you."
+    },
+    "photo": {
+      "image": {
+        "src": "/imgs/photos/muvl-component.webp",
+        "width": 1280,
+        "height": 720,
+        "alt": "MUVL component supplied by Basant"
+      },
+      "caption": "MUVL component · supplied by Basant"
+    },
+    "location": {
+      "image": {
+        "src": "/imgs/photos/factory-aerial.webp",
+        "alt": "The Basant plant in Jalandhar from the air",
+        "width": 1600,
+        "height": 901,
+        "real": true
+      },
+      "caption": "The Basant plant and its surroundings"
+    }
+  },
+  "media": {
+    "press": {
+      "label": "News & Announcements",
+      "title": [
+        "News from",
+        "Basant"
+      ],
+      "text": "Certifications, recognition and exhibitions of Basant Autotech LLP. Each item states its source document or event.",
+      "leadImage": {
+        "src": "/imgs/photos/cmm-room.webp",
+        "alt": "Coordinate measuring machine in the inspection room at the Basant plant",
+        "width": 1600,
+        "height": 901,
+        "real": true
+      },
+      "leadCaption": "Inspection room, Basant plant",
+      "archiveImage": {
+        "src": "/imgs/photos/exhibition-stall.webp",
+        "width": 1600,
+        "height": 901,
+        "alt": "Basant exhibition stall",
+        "real": true
+      },
+      "archiveCaption": "Basant exhibition stall"
+    },
+    "announcements": [],
+    "tv": {
+      "label": "Basant TV",
+      "title": [
+        "Inside the",
+        "Plant"
+      ],
+      "text": "Short clips filmed at the Basant plant in Jalandhar: the machining hall, the CMM inspection room and the plant from the air.",
+      "clips": [
+        {
+          "id": "hero-01",
+          "title": "Machining hall",
+          "video": {
+            "src": "/video/hero-01.mp4",
+            "poster": "/video/hero-01.webp"
+          }
+        },
+        {
+          "id": "hero-03",
+          "title": "CMM inspection room",
+          "video": {
+            "src": "/video/hero-03.mp4",
+            "poster": "/video/hero-03.webp"
+          }
+        },
+        {
+          "id": "band-factory",
+          "title": "The plant and its surroundings",
+          "video": {
+            "src": "/video/band-factory.mp4",
+            "poster": "/video/band-factory.webp"
+          }
+        },
+        {
+          "id": "hero-02",
+          "title": "The plant from above",
+          "video": {
+            "src": "/video/hero-02.mp4",
+            "poster": "/video/hero-02.webp"
+          }
+        },
+        {
+          "id": "hero-04",
+          "title": "Front of the plant",
+          "video": {
+            "src": "/video/hero-04.mp4",
+            "poster": "/video/hero-04.webp"
+          }
+        }
+      ]
+    },
+    "concept": {
+      "label": "Concept films",
+      "title": [
+        "Parts, put",
+        "in context."
+      ],
+      "text": "Concept films made from Basant components and 3D models.",
+      "items": []
     }
   }
 }

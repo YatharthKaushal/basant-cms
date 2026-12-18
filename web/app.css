@@ -47,7 +47,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .bar__menu { display: none; }
 .who { font-size: 13px; color: var(--silver); }
 .layout { display: grid; grid-template-columns: var(--nav) minmax(0, 1fr); min-height: calc(100vh - var(--bar)); }
-.nav { padding: 20px 0 40px; border-right: 1px solid var(--line); background: var(--light); }
+.nav { position: sticky; top: var(--bar); align-self: start; height: calc(100vh - var(--bar)); overflow-y: auto; padding: 20px 0 40px; border-right: 1px solid var(--line); background: var(--light); }
 .nav h2 { padding: 16px 24px 6px; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--steel); }
 .nav a { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 24px; text-decoration: none; font-weight: 600; font-size: 14px; border-left: 4px solid transparent; }
 .nav a:hover { background: #e7e7e7; } .nav a[aria-current='page'] { background: var(--white); border-left-color: var(--yellow); }

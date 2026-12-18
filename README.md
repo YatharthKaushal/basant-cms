@@ -45,3 +45,15 @@ Every API answer is one of `{ ok: true, data, meta?, requestId }` or
 - **Page history.** Every save, reset and restore of a page keeps a copy of the page (newest 50 per page). The editor's **History** button lists them with who and when, and **Restore** puts one back. A restore is itself a new entry, so it can be undone. A picture deleted from the library since is dropped to the site default instead of blocking the restore.
 - **Release rollback.** Each release keeps the editor data it was published from. On the **Publishing history** screen, **Restore** on an older release either restores the pages as drafts (review, then publish) or rolls the live site back at once (restores and publishes a new release, then rebuilds the website). All pages are checked first; if any cannot be restored, nothing changes. Releases published before this existed cannot be restored.
 - API: `GET /api/v1/entries/:key/history`, `POST /api/v1/entries/:key/history/:version/restore`, `POST /api/v1/releases/:id/restore` with `{ dryRun?, publish?, note? }`.
+
+## Downloads
+
+- **A file:** *Download* on any card in **Files** gives the original file (the format it was uploaded in). `GET /api/v1/assets/:id/download` redirects to it.
+- **A page or section:** *Export* in the editor offers `content.json` with every picture and film in its original format (a ZIP), or the JSON alone.
+- **Everything:** *Export* on the Overview does the same for all pages; **Files** has *Download all files (.zip)*.
+- API: `GET /api/v1/export?entries=home,about&media=1` (omit `entries` for all pages, `media=0` for JSON only) and `GET /api/v1/export/files`.
+
+`content.json` has an `index` (the pages, and every file with the page and field that uses it) and `entries` (each page's text and
+settings as the editor shows them: edits over the website defaults, saved or not yet published). Each picture or film slot becomes
+`{ source, file, alt }` with `file` the path inside the ZIP: `library` (uploaded in the CMS), `website` (the website's own file that
+the page still shows) or `external` (address only). See `docs/website-requests-coverage.md` for where each client request is managed.

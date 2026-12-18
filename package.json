@@ -11,7 +11,7 @@
     "start": "node --env-file-if-exists=.env server.mjs",
     "dev": "NO_FILE_CACHE=1 node --watch --env-file-if-exists=.env server.mjs",
     "test": "node --test test/*.test.mjs",
-    "defaults:sync": "cd ../website && npm run cms:defaults && cp cms-defaults.json ../crm/defaults/cms-defaults.json"
+    "defaults:sync": "cd ../basand-aerospace && npm run cms:defaults && cp cms-defaults.json ../basant-cms/defaults/cms-defaults.json"
   },
   "dependencies": {
     "mongodb": "^7.10.1"
