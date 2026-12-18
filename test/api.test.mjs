@@ -252,3 +252,123 @@ t('the admin screens are served with a strict content security policy and no cac
   assert.equal((await fetch(`${base}/../server.mjs`)).status, 404);
   assert.equal((await fetch(`${base}/nope.js`)).status, 404);
 });
+
+/* ------------------------------------------------------- history and rollback */
+t('sign in again for the history tests', async () => {
+  const good = await call('POST', '/api/v1/auth/login', { username: 'tester', password: 'test-password-1234' }, { cookie: '' });
+  assert.equal(good.status, 200, JSON.stringify(good.json)); jar.c = good.headers.get('set-cookie').split(';')[0];
+});
+const careers = async () => (await call('GET', '/api/v1/entries/careers')).json.data;
+const saveCareers = async (edit) => {
+  const e = await careers(); edit(e.value);
+  const r = await call('PUT', '/api/v1/entries/careers', { version: e.version, value: e.value });
+  assert.equal(r.status, 200, JSON.stringify(r.json));
+  return r.json.data;
+};
+
+t('every save, reset and restore is kept in the page history, newest first, with what changed', async () => {
+  await saveCareers((v) => { v.areas.title = 'Curious about how parts are made.'; });
+  await saveCareers((v) => { v.team.label = 'Our Team Culture'; });
+  await call('POST', '/api/v1/entries/careers/reset', {});
+  const h = await call('GET', '/api/v1/entries/careers/history');
+  assert.equal(h.status, 200);
+  assert.deepEqual(h.json.data.map((r) => r.action), ['reset', 'save', 'save']);
+  assert.equal(h.json.data[0].current, true);
+  assert.ok(h.json.data[2].changed.includes('areas'), 'the first save says which part changed');
+  assert.ok(h.json.data[1].changed.includes('team'));
+  assert.equal((await call('GET', '/api/v1/entries/nothing-here/history')).status, 404);
+});
+
+t('restoring an earlier version brings it back, and the state it replaced stays in the history', async () => {
+  const before = (await call('GET', '/api/v1/entries/careers/history')).json.data;
+  const first = before.at(-1).version;
+  const r = await call('POST', `/api/v1/entries/careers/history/${first}/restore`, {});
+  assert.equal(r.status, 200, JSON.stringify(r.json));
+  assert.equal((await careers()).value.areas.title, 'Curious about how parts are made.');
+  const after = (await call('GET', '/api/v1/entries/careers/history')).json.data;
+  assert.equal(after[0].action, 'restore'); assert.equal(after.length, before.length + 1);
+  assert.equal((await call('POST', '/api/v1/entries/careers/history/9999/restore', {})).status, 404);
+});
+
+t('a file deleted from the library after a version was saved is dropped on restore, not a failure', async () => {
+  const col = mongo.db(DB).collection('assets');
+  await col.insertOne({ _id: 'asset_hist0001', resourceType: 'image', publicId: 'basant/hist-1', version: 1, alt: '', format: 'jpg', width: 1600, height: 900, bytes: 1, createdAt: new Date() });
+  await saveCareers((v) => { v.hero.image = { assetId: 'asset_hist0001' }; });
+  const withImage = (await call('GET', '/api/v1/entries/careers/history')).json.data[0].version;
+  await saveCareers((v) => { v.hero.image = null; });
+  await col.deleteOne({ _id: 'asset_hist0001' });
+  const r = await call('POST', `/api/v1/entries/careers/history/${withImage}/restore`, {});
+  assert.equal(r.status, 200, JSON.stringify(r.json)); assert.equal(r.json.data.dropped, 1);
+  assert.equal((await careers()).value.hero.image, null);
+});
+
+t('a release can be restored as drafts, and as a rollback of the live site', async () => {
+  await saveCareers((v) => { v.areas.title = 'Curious about how parts are built.'; });
+  const rel = await call('POST', '/api/v1/releases', { note: 'good one' });
+  assert.equal(rel.status, 201); assert.equal(rel.json.data.restorable, true);
+  const good = rel.json.data;
+  await saveCareers((v) => { v.areas.title = 'A worse headline for the page.'; });
+
+  const preview = await call('POST', `/api/v1/releases/${good.id}/restore`, { dryRun: true });
+  assert.equal(preview.status, 200); assert.ok(preview.json.data.changes.some((c) => c.key === 'careers'));
+  assert.equal((await careers()).value.areas.title, 'A worse headline for the page.', 'a preview changes nothing');
+
+  const drafts = await call('POST', `/api/v1/releases/${good.id}/restore`, {});
+  assert.equal(drafts.status, 200); assert.equal(drafts.json.data.published, null);
+  assert.equal((await careers()).value.areas.title, 'Curious about how parts are built.');
+  const latest = (await call('GET', '/api/v1/releases')).json.data[0];
+  assert.equal(latest.number, good.number, 'restoring as drafts does not publish');
+
+  await saveCareers((v) => { v.areas.title = 'Yet another headline here.'; });
+  const live = await call('POST', `/api/v1/releases/${good.id}/restore`, { publish: true });
+  assert.equal(live.status, 200, JSON.stringify(live.json));
+  assert.equal(live.json.data.published.number, good.number + 1);
+  const snap = await call('GET', '/api/v1/public/snapshot', undefined, { cookie: '', headers: { authorization: 'Bearer read-token-xyz' } });
+  assert.equal(snap.json.data.releaseId, `rel_${good.number + 1}`);
+  assert.equal(snap.json.data.content.careers.areas.title, 'Curious about how parts are built.');
+  const note = (await call('GET', '/api/v1/releases')).json.data[0].note;
+  assert.match(note, new RegExp(`Rolled back to release ${good.number}`));
+});
+
+t('a release from before restoring existed is refused with a clear message, and an unknown release is not found', async () => {
+  const col = mongo.db(DB).collection('releases');
+  await col.insertOne({ _id: 'rel_7', number: 7, note: 'old', createdAt: new Date(0), createdBy: 'x', versions: {}, snapshot: { schemaVersion: 1, releaseId: 'rel_7', publishedAt: '', content: {} }, deploy: { status: 'not-configured' } });
+  const r = await call('POST', '/api/v1/releases/rel_7/restore', {});
+  assert.equal(r.status, 409); assert.match(r.json.error.message, /before restoring was possible/);
+  await col.deleteOne({ _id: 'rel_7' });
+  assert.equal((await call('POST', '/api/v1/releases/rel_424242/restore', {})).status, 404);
+});
+
+/* ---------------------------------------------- the environment is the only login */
+t('changing ADMIN_USER or ADMIN_PASSWORD leaves only the new login, and ends the old sessions', async () => {
+  const { ensureAdminFromEnv, createUser } = await import('../lib/auth.mjs');
+  const users = mongo.db(DB).collection('users'), sessions = mongo.db(DB).collection('sessions');
+  // a leftover admin from before the username was changed, with an open session
+  await createUser({ username: 'old-admin', password: 'old-password-1234' });
+  const old = await users.findOne({ username: 'old-admin' });
+  await sessions.insertOne({ _id: 'sess-old', userId: old._id, expiresAt: new Date(Date.now() + 3600_000), touchedAt: new Date() });
+  assert.equal(await ensureAdminFromEnv(), 'unchanged');
+  assert.equal(await users.findOne({ username: 'old-admin' }), null, 'the old username is gone');
+  assert.equal(await sessions.findOne({ _id: 'sess-old' }), null, 'and so is its session');
+  assert.ok(await users.findOne({ username: 'tester' }), 'the configured admin stays');
+  const bad = await call('POST', '/api/v1/auth/login', { username: 'old-admin', password: 'old-password-1234' }, { cookie: '' });
+  assert.equal(bad.status, 401);
+
+  // a changed password re-hashes and ends that user's open sessions
+  const me = await users.findOne({ username: 'tester' });
+  await sessions.insertOne({ _id: 'sess-me', userId: me._id, expiresAt: new Date(Date.now() + 3600_000), touchedAt: new Date() });
+  const keep = process.env.ADMIN_PASSWORD;
+  process.env.ADMIN_PASSWORD = 'a-brand-new-password-99';
+  try {
+    assert.equal(await ensureAdminFromEnv(), 'updated');
+    assert.equal(await sessions.findOne({ _id: 'sess-me' }), null, 'a password change signs the user out everywhere');
+    assert.equal((await call('POST', '/api/v1/auth/login', { username: 'tester', password: keep }, { cookie: '' })).status, 401, 'the old password stops working');
+    assert.equal((await call('POST', '/api/v1/auth/login', { username: 'tester', password: 'a-brand-new-password-99' }, { cookie: '' })).status, 200);
+
+    // a new password that is too short must not remove anyone (no lock-out)
+    await createUser({ username: 'spare', password: 'spare-password-1234' });
+    process.env.ADMIN_PASSWORD = 'short';
+    await assert.rejects(ensureAdminFromEnv());
+    assert.ok(await users.findOne({ username: 'spare' }), 'nothing is removed when the new login could not be created');
+  } finally { process.env.ADMIN_PASSWORD = keep; await users.deleteOne({ username: 'spare' }); await ensureAdminFromEnv(); }
+});

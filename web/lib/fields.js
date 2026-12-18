@@ -62,6 +62,14 @@ export function createEditor({ schema, defaults, value, sections, assetRefs, web
     return built.wrap;
   }
 
+  function selectField(node, holder, key, def, path) {
+    let built;
+    built = shell(node, path, (id, errId) => h('select', { id, class: 'ctl', 'aria-describedby': errId, onchange: (e) => { holder[key] = e.target.value; built.refreshReset(); } },
+      node.options.map((option) => h('option', { value: option, selected: holder[key] === option }, option))),
+    { showReset: () => def !== undefined && (holder[key] ?? '') !== def, onReset: () => { holder[key] = def ?? node.options[0]; built.wrap.querySelector('.ctl').value = holder[key]; built.refreshReset(); } });
+    return built.wrap;
+  }
+
   function numberField(node, holder, key, def, path) {
     let built;
     built = shell(node, path, (id, errId) => h('input', { id, type: 'number', class: 'ctl', value: holder[key] ?? '', min: node.min, max: node.max, 'aria-describedby': errId, oninput: (e) => { holder[key] = e.target.value === '' ? null : Number(e.target.value); built.refreshReset(); } }),
@@ -210,7 +218,7 @@ export function createEditor({ schema, defaults, value, sections, assetRefs, web
     function addItem() {
       const fresh = { visible: true };
       if (node.idKey) fresh[node.idKey] = '';
-      const blank = (child) => child.kind === 'group' ? Object.fromEntries(Object.entries(child.fields).map(([k, c]) => [k, blank(c)])) : ['lines', 'stringList', 'table'].includes(child.kind) ? [] : child.kind === 'toggle' ? false : child.kind === 'image' || child.kind === 'video' ? null : child.kind === 'collection' ? [] : child.kind === 'number' ? null : '';
+      const blank = (child) => child.kind === 'group' ? Object.fromEntries(Object.entries(child.fields).map(([k, c]) => [k, blank(c)])) : ['lines', 'stringList', 'table'].includes(child.kind) ? [] : child.kind === 'toggle' ? false : child.kind === 'image' || child.kind === 'video' ? null : child.kind === 'collection' ? [] : child.kind === 'number' ? null : child.kind === 'select' ? child.options[0] : '';
       for (const [k, child] of Object.entries(node.item.fields)) fresh[k] = blank(child);
       items.push(fresh);
       open.add(itemKey(fresh, items.length - 1));
@@ -232,6 +240,7 @@ export function createEditor({ schema, defaults, value, sections, assetRefs, web
       case 'table': return tableField(node, holder, key, def, path);
       case 'toggle': return toggleField(node, holder, key, def, path);
       case 'number': return numberField(node, holder, key, def, path);
+      case 'select': return selectField(node, holder, key, def, path);
       default: return textField(node, holder, key, def, path);
     }
   }

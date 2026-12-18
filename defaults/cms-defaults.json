@@ -85,5 +85,1199 @@
       "validThrough": "2028-05-16",
       "validLabel": "Three years from May 16, 2025"
     }
-  ]
+  ],
+  "machines": [
+    {
+      "id": "variaxis-c600",
+      "type": "5-axis vertical machining center",
+      "model": "Mazak VARIAXIS C-600",
+      "use": "Simultaneous 5-axis and 3+2 machining of multi-face and contoured components in one setup.",
+      "bestFor": "Housings, brackets, manifolds and other parts with features on several faces or compound angles.",
+      "image": "/imgs/photos/mazak-variaxis-c600.webp",
+      "alt": "Mazak VARIAXIS C-600 5-axis machining center with its pallet changer at the Basant plant",
+      "status": "Installed",
+      "capacity": {
+        "label": "Manufacturer maximum workpiece size",
+        "value": "Ø730 × 450 mm (diameter × height)",
+        "sourceLabel": "Mazak specifications",
+        "sourceUrl": "https://www.mazak.com/sg-en/products/variaxis-c/"
+      }
+    },
+    {
+      "id": "haas-ec400",
+      "type": "Horizontal machining center with pallet pool",
+      "model": "Haas EC-400",
+      "use": "Four-sided machining of prismatic parts, with the pallet pool keeping the spindle cutting between setups.",
+      "bestFor": "Manifolds, blocks and repeat batches that benefit from fixtured, multi-pallet production.",
+      "image": "/imgs/photos/haas-ec400.webp",
+      "alt": "Haas EC-400 horizontal machining center with pallet pool at the Basant plant",
+      "status": "Installed",
+      "capacity": {
+        "label": "Manufacturer axis travels (X × Y × Z)",
+        "value": "559 × 635 × 559 mm; 400 mm pallet",
+        "sourceLabel": "Haas specifications",
+        "sourceUrl": "https://www.haascnc.com/reference-container/Technical-Details/Machines/Horizontal-Mills/EC-400.html"
+      }
+    },
+    {
+      "id": "cmm",
+      "type": "Bridge-type coordinate measuring machine",
+      "model": "Accurate CMM with Renishaw UCC controller",
+      "use": "Dimensional and geometric inspection against the drawing or CAD model, in a dedicated inspection room.",
+      "bestFor": "First article inspection, in-process checks on critical features and final inspection reports.",
+      "image": "/imgs/photos/cmm-room.webp",
+      "alt": "Coordinate measuring machine in the inspection room at the Basant plant",
+      "status": "Installed",
+      "capacity": {
+        "label": "Component size & measurement access",
+        "value": "Measuring volume and probe access reviewed against your drawing"
+      }
+    }
+  ],
+  "planned-machines": [],
+  "home": {
+    "hero": {
+      "title": [
+        "Precision parts.",
+        "Proven by process."
+      ],
+      "text": "Precision-machined hardware for aerospace and space applications. From your sample or drawing to a machined, inspected component, under an AS9100:D certified quality system.",
+      "video": {
+        "id": "hero-01",
+        "title": "Machining hall",
+        "src": "/video/hero-01.mp4",
+        "poster": "/video/hero-01.webp"
+      },
+      "facts": [
+        "AS9100:D · ISO 9001:2015",
+        "Simultaneous 5-axis machining",
+        "Dedicated CMM inspection room",
+        "Hexagon 3D scanning"
+      ]
+    },
+    "film": {
+      "label": "Basant at work",
+      "title": [
+        "From the first cut",
+        "to the final measurement."
+      ],
+      "text": "Simultaneous 5-axis machining, CMM inspection against the drawing and the plant behind both, for aerospace, space and energy components.",
+      "video": {
+        "src": "/video/basant-at-work.mp4",
+        "poster": "/video/basant-at-work.webp",
+        "label": "Film: 5-axis machining, CMM inspection of an impeller and the Basant plant"
+      },
+      "videoPortrait": {
+        "src": "/video/basant-at-work-portrait.mp4",
+        "poster": "/video/basant-at-work-portrait.webp"
+      },
+      "sectors": [
+        {
+          "label": "Aerospace",
+          "href": "/industries#aerospace"
+        },
+        {
+          "label": "Space",
+          "href": "/industries#space"
+        },
+        {
+          "label": "Energy",
+          "href": "/industries#energy"
+        }
+      ]
+    },
+    "parts": {
+      "label": "Parts we make",
+      "title": [
+        "Your drawing.",
+        "Our manufacturing route."
+      ],
+      "text": "Component families reviewed and machined to your drawing. Geometry, material, tolerances and quality requirements set the route for each part.",
+      "image": {
+        "src": "/imgs/photos/machining-center-fixture.webp",
+        "alt": "Workpieces clamped on a fixture inside a machining center at the Basant plant",
+        "width": 901,
+        "height": 1600,
+        "real": true
+      },
+      "position": "50% 45%",
+      "caption": "Workpieces on a machining fixture · Basant plant",
+      "items": [
+        {
+          "title": "Housings, brackets and payload hardware",
+          "text": "Multi-face features, datum relationships and fixturing"
+        },
+        {
+          "title": "Diffusers and impellers",
+          "text": "Flow-path geometry, access and inspection strategy"
+        },
+        {
+          "title": "Compressor wheels and blades",
+          "text": "Contoured surfaces, tool access and dimensional verification"
+        },
+        {
+          "title": "Air-compressor components",
+          "text": "Bores, interfaces and sealing features"
+        },
+        {
+          "title": "Prismatic components",
+          "text": "Horizontal or positional machining and repeat setups"
+        },
+        {
+          "title": "Development prototypes",
+          "text": "What the part must prove; printing or machining route"
+        }
+      ]
+    },
+    "destinations": [
+      {
+        "title": "About",
+        "text": "The company, its milestones and the people behind the work.",
+        "href": "/about",
+        "image": {
+          "src": "/imgs/photos/factory-front.webp",
+          "alt": "Front of the Basant plant",
+          "real": true
+        }
+      },
+      {
+        "title": "Capabilities",
+        "text": "From sample and engineering data to machining and inspection.",
+        "href": "/capabilities",
+        "image": {
+          "src": "/imgs/photos/ams-machining-center.webp",
+          "alt": "AMS machining center with its door open and a fixture loaded, at the Basant plant",
+          "real": true
+        }
+      },
+      {
+        "title": "Industries",
+        "text": "Aerospace, space and energy enquiries, assessed part by part.",
+        "href": "/industries",
+        "image": {
+          "src": "/imgs/photos/mazak-variaxis-c600.webp",
+          "alt": "Mazak VARIAXIS C-600 5-axis machining center with its pallet changer at the Basant plant",
+          "real": true
+        }
+      },
+      {
+        "title": "Infrastructure",
+        "text": "The plant, machining equipment and inspection room.",
+        "href": "/infrastructure",
+        "image": {
+          "src": "/imgs/photos/haas-ec400.webp",
+          "alt": "Haas EC-400 horizontal machining center with pallet pool at the Basant plant",
+          "real": true
+        }
+      },
+      {
+        "title": "Quality",
+        "text": "Certifications, inspection, first article and traceability.",
+        "href": "/quality",
+        "image": {
+          "src": "/imgs/photos/cmm-room.webp",
+          "alt": "Coordinate measuring machine in the inspection room at the Basant plant",
+          "real": true
+        }
+      }
+    ],
+    "quality": {
+      "text": "Certified by Intertek to AS9100:D and ISO 9001:2015 for the manufacture of precision machined components and assemblies. Inspection requirements and the documents supplied are agreed against your order.",
+      "certificate": "0255722-00"
+    }
+  },
+  "about": {
+    "hero": {
+      "title": [
+        "Engineering Built",
+        "Around Precision."
+      ],
+      "lead": "Basant Autotech LLP is an engineering-led manufacturer of precision machined components and assemblies for aerospace and space applications, based in Jalandhar, India.",
+      "image": {
+        "src": "/imgs/photos/factory-front.webp",
+        "alt": "Front of the Basant plant",
+        "real": true
+      }
+    },
+    "purpose": {
+      "label": "Mission & Vision",
+      "title": [
+        "Why We Build.",
+        "Where We Are Going."
+      ],
+      "items": [
+        {
+          "title": "Our Mission",
+          "text": "Turn engineering requirements into precision components through thoughtful process planning, controlled machining and documented inspection. Work closely with customers and develop the people who make that possible.",
+          "media": {
+            "src": "/imgs/photos/mazak-operator.webp",
+            "alt": "A machinist working at the control of a Mazak machining center at the Basant plant",
+            "width": 1600,
+            "height": 901,
+            "real": true
+          }
+        },
+        {
+          "title": "Our Vision",
+          "text": "Build a trusted Indian engineering and manufacturing partner for aerospace and space, advancing our people, technology and quality practices with every component.",
+          "media": {
+            "src": "/imgs/photos/muvl-component.webp",
+            "alt": "",
+            "width": 1600,
+            "height": 901,
+            "real": true
+          }
+        }
+      ]
+    },
+    "development": {
+      "label": "Building the Capability",
+      "title": [
+        "A Plant, Its People",
+        "and the Technology Within."
+      ],
+      "items": [
+        {
+          "title": "A manufacturing home in Jalandhar",
+          "text": "Our plant brings engineering, machining and dimensional inspection together on one site, keeping decisions close to the component and the people making it.",
+          "image": "/imgs/photos/factory-front.webp",
+          "imageAlt": "Front of the Basant plant"
+        },
+        {
+          "title": "Technology for complex components",
+          "text": "The Mazak VARIAXIS C-600 supports simultaneous 5-axis machining, while the Haas EC-400 and pallet pool support multi-face machining and repeat batches.",
+          "image": "/imgs/photos/mazak-variaxis-c600.webp",
+          "imageAlt": "Mazak VARIAXIS C-600 5-axis machining center with its pallet changer at the Basant plant"
+        },
+        {
+          "title": "Quality built into the workflow",
+          "text": "A dedicated CMM inspection room connects manufactured features back to the drawing and CAD data, supported by certified quality management systems.",
+          "image": "/imgs/photos/cmm-room.webp",
+          "imageAlt": "Coordinate measuring machine in the inspection room at the Basant plant"
+        }
+      ]
+    },
+    "timeline": {
+      "label": "Company Timeline",
+      "title": [
+        "Milestones in",
+        "Our Quality Journey"
+      ],
+      "items": [
+        {
+          "date": "2025-05-16",
+          "title": "ZED Gold",
+          "text": "Gold level under the Ministry of MSME Sustainable (ZED) Certification Scheme.",
+          "label": "May 16, 2025"
+        },
+        {
+          "date": "2025-11-05",
+          "title": "ISO 9001:2015",
+          "text": "QRO certification for reverse engineering and manufacturing of precision engineering components. Certificate 305025110560Q.",
+          "label": "November 5, 2025"
+        },
+        {
+          "date": "2026-09-02",
+          "title": "AS9100:D and ISO 9001:2015",
+          "text": "Intertek certification for the manufacture of precision machined components and assemblies. Certificate 0255722-00.",
+          "label": "September 2, 2026"
+        }
+      ],
+      "awards": [
+        {
+          "name": "EEPC India Green Awards",
+          "detail": "Engineering Manufacturing Excellence: Silver Award Winner, Small / Micro Enterprise Category"
+        }
+      ],
+      "awardImage": {
+        "src": "/imgs/photos/eepc-silver-award.webp",
+        "alt": "EEPC India Green Awards plaque recognizing Basant Autotech LLP as a silver award winner in the small and micro enterprise category",
+        "real": true
+      },
+      "milestones": []
+    },
+    "leadership": {
+      "label": "Founders & Leadership",
+      "title": [
+        "Leading Basant",
+        "Forward"
+      ],
+      "text": "The founders and leadership connect Basant’s manufacturing roots with its growing aerospace and space work.",
+      "people": [
+        {
+          "name": "A. K. Jain",
+          "role": "Founder",
+          "profile": "Founder of Basant Autotech LLP.",
+          "linkedin": null,
+          "photo": null
+        },
+        {
+          "name": "Tushar Jain",
+          "role": "Chief Executive Officer",
+          "profile": "Chief Executive Officer of Basant Autotech LLP.",
+          "linkedin": null,
+          "photo": null
+        }
+      ],
+      "companyLinkedin": "https://in.linkedin.com/company/basant-autotech",
+      "photo": {
+        "src": "/imgs/photos/exhibition-stall.webp",
+        "alt": "Basant exhibition stall",
+        "real": true
+      }
+    },
+    "values": {
+      "label": "Our Values",
+      "title": [
+        "What Guides",
+        "Our Work"
+      ],
+      "items": [
+        {
+          "title": "Precision",
+          "text": "Attention to dimensional, manufacturing and process requirements.",
+          "media": {
+            "src": "/imgs/photos/machining-center-fixture.webp",
+            "alt": "Workpieces clamped on a fixture inside a machining center at the Basant plant",
+            "width": 901,
+            "height": 1600,
+            "real": true,
+            "objectPosition": "50% 45%"
+          }
+        },
+        {
+          "title": "Reliability",
+          "text": "Processes designed around consistency and repeatability.",
+          "media": {
+            "src": "/imgs/photos/haas-ec400-pallet-pool.webp",
+            "alt": "The Haas EC-400 and its pallet pool on the shop floor at the Basant plant",
+            "width": 1600,
+            "height": 901,
+            "real": true
+          }
+        },
+        {
+          "title": "Engineering",
+          "text": "Technical thinking throughout the manufacturing lifecycle.",
+          "media": {
+            "src": "/imgs/photos/mazak-operator-panel.webp",
+            "alt": "A machinist at the Mazak control panel with the machine door open, at the Basant plant",
+            "width": 1600,
+            "height": 901,
+            "real": true
+          }
+        },
+        {
+          "title": "Quality",
+          "text": "Inspection and documentation integrated into production.",
+          "media": {
+            "src": "/imgs/photos/cmm-training.webp",
+            "alt": "A group attending a training session at a coordinate measuring machine workstation, supplied by Basant",
+            "width": 1200,
+            "height": 1600,
+            "real": true,
+            "objectPosition": "50% 30%"
+          }
+        },
+        {
+          "title": "Improvement",
+          "text": "Continuous advancement of people, technology and processes.",
+          "media": {
+            "src": "/imgs/photos/turning-center-turret.webp",
+            "alt": "The tool turret inside a CNC turning center at the Basant plant",
+            "width": 1600,
+            "height": 901,
+            "real": true
+          }
+        },
+        {
+          "title": "Partnership",
+          "text": "Working with customers from engineering review through production.",
+          "media": {
+            "src": "/imgs/photos/mazak.webp",
+            "alt": "Mazak 5-axis machining center at the Basant plant",
+            "width": 1600,
+            "height": 901,
+            "real": true,
+            "objectPosition": "50% 40%"
+          }
+        }
+      ]
+    },
+    "team": {
+      "label": "People Behind the Process",
+      "title": [
+        "One Team.",
+        "One Manufacturing Workflow."
+      ],
+      "text": "Engineers, programmers, machine operators and inspection professionals connect the drawing to the finished component. Working on the same site keeps manufacturing questions close to the people who can answer them.",
+      "image": {
+        "src": "/imgs/photos/turning-center-operator-2.webp",
+        "alt": "A machinist starting a cycle on a CNC turning center at the Basant plant",
+        "real": true
+      }
+    },
+    "roots": {
+      "title": "Our Automotive Roots",
+      "text": "Basant Autotech LLP also manufactures automotive components for trucks, tractors and trailers.",
+      "image": {
+        "src": "/imgs/photos/cnc-line.webp",
+        "alt": "Line of CNC machining centers at the Basant plant",
+        "real": true
+      },
+      "href": "https://www.basantautotech.com"
+    }
+  },
+  "industries": [
+    {
+      "id": "aerospace",
+      "number": "01",
+      "title": "Aerospace",
+      "intro": "Precision hardware starts with a drawing and a defined set of requirements. Discuss the geometry, material and inspection evidence your aerospace application needs.",
+      "components": "Housings, brackets and other multi-face hardware for aircraft and UAV applications, for technical review.",
+      "material": "Specify the grade, material standard, condition and certification required.",
+      "quality": "Provide drawing revisions, critical characteristics and required FAI or dimensional reporting formats.",
+      "image": {
+        "src": "/imgs/photos/mazak-variaxis-c600.webp",
+        "alt": "Mazak VARIAXIS C-600 5-axis machining center with its pallet changer at the Basant plant",
+        "width": 1600,
+        "height": 901,
+        "real": true
+      },
+      "caption": "Mazak VARIAXIS C-600, Basant plant",
+      "referenceImage": {
+        "src": "/imgs/web/five-axis-cutting.webp",
+        "width": 800,
+        "height": 795,
+        "srcSet": "/imgs/web/five-axis-cutting-480.webp 480w, /imgs/web/five-axis-cutting.webp 800w",
+        "alt": "An angled spindle cutting a fixtured metal workpiece in a five-axis machining center",
+        "title": "Machining 5-axis",
+        "author": "HELLER",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Machining_5-axis.jpg",
+        "license": "CC BY-SA 3.0 DE",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/"
+      },
+      "referenceCaption": "Five-axis machining of a fixtured workpiece",
+      "video": null
+    },
+    {
+      "id": "space",
+      "number": "02",
+      "title": "Space",
+      "intro": "From a development component to repeat hardware, the manufacturing route must follow the part’s function. Bring the model, interfaces and acceptance requirements into the review.",
+      "components": "Payload hardware, housings and brackets; scope confirmed against the component drawing.",
+      "material": "Identify the specified material, finish and any application-specific handling requirements.",
+      "quality": "Agree dimensional verification, first article requirements and traceability with the order.",
+      "image": {
+        "src": "/imgs/photos/cmm-room.webp",
+        "alt": "Coordinate measuring machine in the inspection room at the Basant plant",
+        "width": 1600,
+        "height": 901,
+        "real": true
+      },
+      "caption": "CMM inspection room, Basant plant",
+      "referenceImage": {
+        "src": "/imgs/web/machined-brackets.webp",
+        "width": 631,
+        "height": 622,
+        "srcSet": "/imgs/web/machined-brackets-480.webp 480w, /imgs/web/machined-brackets.webp 631w",
+        "alt": "Aluminium and steel brackets with drilled mounting holes on a white background",
+        "title": "Aluminum and steel parts made with CNC milling machine in NideloK",
+        "author": "NideloK",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Aluminum_and_steel_parts_made_with_CNC_milling_machine_in_NideloK.png",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "referenceCaption": "Mounting brackets and interfaces for geometry review",
+      "video": null
+    },
+    {
+      "id": "energy",
+      "number": "03",
+      "title": "Energy",
+      "intro": "Turbine blades, blisks and other rotating components start with the drawing and the duty they serve. Discuss the blade geometry, material and inspection evidence your power-generation application needs.",
+      "components": "Blades, blisks and other rotating turbine components, reviewed against the drawing.",
+      "material": "Identify the specified alloy, its condition and any certification the turbine application requires.",
+      "quality": "Agree blade-profile and dimensional inspection, surface requirements and first article documentation with the order.",
+      "image": {
+        "src": "/imgs/photos/turning-center-turret.webp",
+        "alt": "The tool turret inside a CNC turning center at the Basant plant",
+        "width": 1600,
+        "height": 901,
+        "real": true
+      },
+      "caption": "Turning center tool turret, Basant plant",
+      "referenceImage": {
+        "src": "/imgs/web/titanium-impeller.webp",
+        "width": 800,
+        "height": 600,
+        "srcSet": "/imgs/web/titanium-impeller-480.webp 480w, /imgs/web/titanium-impeller.webp 800w",
+        "alt": "A machined bladed impeller held in a CNC machining fixture",
+        "title": "STEP-NC impeller",
+        "author": "Loffredo",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:STEP-NC_impeller.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+      },
+      "referenceCaption": "Bladed rotating component held in a machining fixture",
+      "video": null
+    }
+  ],
+  "infrastructure": {
+    "hero": {
+      "title": [
+        "The Machines Behind",
+        "the Precision."
+      ],
+      "lead": "Engineering, machining and dimensional inspection on one site in Jalandhar. Equipment is selected around the geometry, drawing requirements and production plan for each component.",
+      "footage": {
+        "src": "/video/plant-n2e.mp4",
+        "poster": "/video/plant-n2e.webp"
+      }
+    },
+    "machines": {
+      "label": "Installed Equipment",
+      "title": [
+        "Built Around",
+        "the Component"
+      ],
+      "text": "Simultaneous 5-axis machining, pallet-pool horizontal machining and dimensional inspection support development parts and repeat production.",
+      "items": [
+        {
+          "id": "variaxis-c600",
+          "type": "5-axis vertical machining center",
+          "model": "Mazak VARIAXIS C-600",
+          "use": "Simultaneous 5-axis and 3+2 machining of multi-face and contoured components in one setup.",
+          "bestFor": "Housings, brackets, manifolds and other parts with features on several faces or compound angles.",
+          "image": "/imgs/photos/mazak-variaxis-c600.webp",
+          "alt": "Mazak VARIAXIS C-600 5-axis machining center with its pallet changer at the Basant plant",
+          "status": "Installed",
+          "capacity": {
+            "label": "Manufacturer maximum workpiece size",
+            "value": "Ø730 × 450 mm (diameter × height)",
+            "sourceLabel": "Mazak specifications",
+            "sourceUrl": "https://www.mazak.com/sg-en/products/variaxis-c/"
+          }
+        },
+        {
+          "id": "haas-ec400",
+          "type": "Horizontal machining center with pallet pool",
+          "model": "Haas EC-400",
+          "use": "Four-sided machining of prismatic parts, with the pallet pool keeping the spindle cutting between setups.",
+          "bestFor": "Manifolds, blocks and repeat batches that benefit from fixtured, multi-pallet production.",
+          "image": "/imgs/photos/haas-ec400.webp",
+          "alt": "Haas EC-400 horizontal machining center with pallet pool at the Basant plant",
+          "status": "Installed",
+          "capacity": {
+            "label": "Manufacturer axis travels (X × Y × Z)",
+            "value": "559 × 635 × 559 mm; 400 mm pallet",
+            "sourceLabel": "Haas specifications",
+            "sourceUrl": "https://www.haascnc.com/reference-container/Technical-Details/Machines/Horizontal-Mills/EC-400.html"
+          }
+        },
+        {
+          "id": "cmm",
+          "type": "Bridge-type coordinate measuring machine",
+          "model": "Accurate CMM with Renishaw UCC controller",
+          "use": "Dimensional and geometric inspection against the drawing or CAD model, in a dedicated inspection room.",
+          "bestFor": "First article inspection, in-process checks on critical features and final inspection reports.",
+          "image": "/imgs/photos/cmm-room.webp",
+          "alt": "Coordinate measuring machine in the inspection room at the Basant plant",
+          "status": "Installed",
+          "capacity": {
+            "label": "Component size & measurement access",
+            "value": "Measuring volume and probe access reviewed against your drawing"
+          }
+        }
+      ],
+      "captions": [
+        "Mazak VARIAXIS C-600, Basant plant",
+        "Haas EC-400 with pallet pool, Basant plant",
+        "CMM inspection room, Basant plant"
+      ]
+    },
+    "floor": {
+      "label": "On the Shop Floor",
+      "title": [
+        "Inside the",
+        "Machining Hall."
+      ],
+      "text": "Photographs and short clips from the Basant plant: the machining centers, the turning centers and the machinists who run them.",
+      "photos": [
+        {
+          "image": {
+            "src": "/imgs/photos/haas-ec400-pallet-pool.webp",
+            "alt": "The Haas EC-400 and its pallet pool on the shop floor at the Basant plant",
+            "width": 1600,
+            "height": 901,
+            "real": true
+          },
+          "caption": "Haas EC-400 and its pallet pool"
+        },
+        {
+          "image": {
+            "src": "/imgs/photos/ams-machining-center.webp",
+            "alt": "AMS machining center with its door open and a fixture loaded, at the Basant plant",
+            "width": 1600,
+            "height": 901,
+            "real": true
+          },
+          "caption": "AMS machining center, fixture loaded"
+        },
+        {
+          "image": {
+            "src": "/imgs/photos/machining-center-fixture.webp",
+            "alt": "Workpieces clamped on a fixture inside a machining center at the Basant plant",
+            "width": 901,
+            "height": 1600,
+            "real": true,
+            "objectPosition": "50% 62%"
+          },
+          "caption": "Workpieces clamped on a fixture"
+        },
+        {
+          "image": {
+            "src": "/imgs/photos/mazak-operator.webp",
+            "alt": "A machinist working at the control of a Mazak machining center at the Basant plant",
+            "width": 1600,
+            "height": 901,
+            "real": true
+          },
+          "caption": "Machinist at a Mazak machining center"
+        },
+        {
+          "image": {
+            "src": "/imgs/photos/turning-center-operator.webp",
+            "alt": "A machinist at the control of a CNC turning center on the Basant shop floor",
+            "width": 1600,
+            "height": 901,
+            "real": true
+          },
+          "caption": "CNC turning center"
+        },
+        {
+          "image": {
+            "src": "/imgs/photos/turning-center-turret.webp",
+            "alt": "The tool turret inside a CNC turning center at the Basant plant",
+            "width": 1600,
+            "height": 901,
+            "real": true
+          },
+          "caption": "Turning center tool turret"
+        }
+      ],
+      "clips": [
+        {
+          "id": "clip-machining-center",
+          "title": "Fixture turning inside a machining center",
+          "src": "/video/clip-machining-center.mp4",
+          "poster": "/video/clip-machining-center.webp"
+        },
+        {
+          "id": "clip-mazak",
+          "title": "Mazak machining center",
+          "src": "/video/clip-mazak.mp4",
+          "poster": "/video/clip-mazak.webp"
+        },
+        {
+          "id": "clip-turning-turret",
+          "title": "Turning center turret",
+          "src": "/video/clip-turning-turret.mp4",
+          "poster": "/video/clip-turning-turret.webp"
+        },
+        {
+          "id": "clip-haas-ec400",
+          "title": "Haas EC-400 pallet pool",
+          "src": "/video/clip-haas-ec400.mp4",
+          "poster": "/video/clip-haas-ec400.webp"
+        }
+      ]
+    },
+    "equipment": {
+      "label": "Machine Capacity & Status",
+      "title": "Equipment, Capability & Status",
+      "columns": [
+        "Asset",
+        "Capability",
+        "Nominal machine capacity",
+        "Status"
+      ],
+      "rows": [
+        [
+          "Mazak VARIAXIS C-600",
+          "Simultaneous 5-axis and 3+2 machining of multi-face and contoured components in one setup.",
+          "Manufacturer maximum workpiece size: Ø730 × 450 mm (diameter × height)",
+          "Installed"
+        ],
+        [
+          "Haas EC-400",
+          "Four-sided machining of prismatic parts, with the pallet pool keeping the spindle cutting between setups.",
+          "Manufacturer axis travels (X × Y × Z): 559 × 635 × 559 mm; 400 mm pallet",
+          "Installed"
+        ],
+        [
+          "Accurate CMM with Renishaw UCC controller",
+          "Dimensional and geometric inspection against the drawing or CAD model, in a dedicated inspection room.",
+          "Component size & measurement access: Measuring volume and probe access reviewed against your drawing",
+          "Installed"
+        ]
+      ],
+      "text": "Manufacturer limits provide a starting point for a component review. The usable job size depends on the installed configuration, fixture, tool access and inspection route. Share your overall dimensions and critical features so our engineers can confirm the fit.",
+      "caption": "Installed equipment at the Basant plant",
+      "note": "Dimensions are in millimetres. Axis travel describes machine movement and is not a guaranteed maximum component size."
+    },
+    "investment": {
+      "label": "Capacity Investment",
+      "title": [
+        "Equipment for",
+        "the Next Stage"
+      ],
+      "text": "Equipment below is separate from our installed production capacity. Ordered equipment is released for production only after installation and commissioning.",
+      "columns": [
+        "Asset",
+        "Type",
+        "Planned capacity",
+        "Status",
+        "Expected commissioning"
+      ],
+      "items": []
+    },
+    "metrology": {
+      "label": "Inspection Room",
+      "title": [
+        "Measurements That",
+        "Close the Loop"
+      ],
+      "text": "The bridge-type CMM with a Renishaw UCC controller is in a dedicated inspection room, separate from the machining floor. Dimensional and geometric checks connect the part back to its drawing and CAD data.",
+      "image": {
+        "src": "/imgs/photos/cmm-room.webp",
+        "alt": "Coordinate measuring machine in the inspection room at the Basant plant",
+        "real": true
+      },
+      "cta": {
+        "label": "Quality & Inspection",
+        "href": "/quality"
+      }
+    },
+    "software": {
+      "label": "Engineering Software",
+      "title": [
+        "The Digital Work",
+        "Before the First Cut"
+      ],
+      "text": "CAD/CAM connects the customer’s engineering data to the manufacturing route. Model and drawing review, fixture planning, toolpath programming and process documentation support the work on the shop floor.",
+      "items": [
+        {
+          "title": "CAD & drawing review",
+          "text": "Geometry, tolerances, revision and manufacturability are reviewed together.",
+          "media": {
+            "src": "/imgs/photos/cmm-training.webp",
+            "alt": "A group attending a training session at a coordinate measuring machine workstation, supplied by Basant",
+            "width": 1200,
+            "height": 1600,
+            "real": true,
+            "objectPosition": "50% 30%"
+          }
+        },
+        {
+          "title": "CAM & toolpaths",
+          "text": "Setups and toolpaths are developed around the component and machine.",
+          "media": {
+            "src": "/imgs/photos/mazak-operator-panel.webp",
+            "alt": "A machinist at the Mazak control panel with the machine door open, at the Basant plant",
+            "width": 1600,
+            "height": 901,
+            "real": true
+          }
+        },
+        {
+          "title": "Process planning",
+          "text": "Work-holding, tooling, operation sequence and inspection points define the route.",
+          "media": {
+            "src": "/imgs/photos/ams-machining-center.webp",
+            "alt": "AMS machining center with its door open and a fixture loaded, at the Basant plant",
+            "width": 1600,
+            "height": 901,
+            "real": true
+          }
+        }
+      ]
+    }
+  },
+  "quality": {
+    "hero": {
+      "title": [
+        "Precision Without",
+        "Proof Is Only",
+        "a Claim."
+      ],
+      "lead": "Our quality philosophy is built around measurement, documentation, process control and traceability. The quality management system is certified to AS9100:D and ISO 9001:2015 by Intertek."
+    },
+    "certifications": {
+      "label": "Certifications",
+      "title": [
+        "Certified to",
+        "AS9100:D."
+      ],
+      "text": "Basant Autotech LLP’s quality management system is certified to AS9100:D and ISO 9001:2015 by Intertek (certificate 0255722-00, valid through September 1, 2029) for the manufacture of precision machined components and assemblies for aerospace, automotive and industrial applications.",
+      "columns": [
+        "Certification",
+        "Scope",
+        "Certification body",
+        "Certificate no.",
+        "Valid through"
+      ],
+      "rows": [
+        [
+          "AS9100:D and ISO 9001:2015",
+          "Manufacture of precision machined components and assemblies for aerospace, automotive and industrial applications.",
+          "Intertek",
+          "0255722-00",
+          "September 1, 2029"
+        ],
+        [
+          "ISO 9001:2015",
+          "Reverse engineering and manufacturing of precision engineering components.",
+          "QRO",
+          "305025110560Q",
+          "November 4, 2028"
+        ],
+        [
+          "ZED Gold",
+          "Gold level under the MSME Sustainable (ZED) Certification Scheme (Zero Defect Zero Effect).",
+          "Ministry of MSME, Government of India",
+          "16052025_017336",
+          "Three years from May 16, 2025"
+        ]
+      ],
+      "caption": "Basant Autotech LLP certifications, including scope, issuing body and validity.",
+      "awards": [
+        {
+          "name": "EEPC India Green Awards",
+          "detail": "Engineering Manufacturing Excellence: Silver Award Winner, Small / Micro Enterprise Category"
+        }
+      ]
+    },
+    "documents": {
+      "label": "Quality-document Matrix",
+      "title": [
+        "The Records",
+        "Your Order Needs"
+      ],
+      "text": "The drawing, purchase order and inspection plan define the documentation package. State the reports and certificates you need in your enquiry so their scope can be agreed before quotation.",
+      "columns": [
+        "Document",
+        "What it shows",
+        "Order / supply arrangement"
+      ],
+      "rows": [
+        [
+          "First article inspection report (AS9102 forms)",
+          "The first part measured against the drawing requirements.",
+          "New parts or process changes: request AS9102 FAI in the enquiry."
+        ],
+        [
+          "CMM inspection report",
+          "Nominal values, tolerances, measured values and deviations.",
+          "Dimensional inspection: reporting scope agreed with the inspection plan."
+        ],
+        [
+          "Material certificate",
+          "The specified material grade and source.",
+          "Orders requiring material certification: state the specification and evidence required."
+        ],
+        [
+          "Certificate of conformity",
+          "Conformity to the drawing revision and order requirements.",
+          "Specify the requirement; availability and format agreed before quotation."
+        ],
+        [
+          "Batch inspection record",
+          "In-process and final checks for a production batch.",
+          "Repeat production: sampling and records agreed for the order."
+        ]
+      ]
+    },
+    "fai": {
+      "label": "First Article Inspection",
+      "title": [
+        "Prove the Process",
+        "on the First Part."
+      ],
+      "paragraphs": [
+        "First Article Inspection verifies that the manufacturing process can produce a component to its engineering requirements before production progresses further.",
+        "Tell us in the quote request that AS9102 forms are required and the inspection plan and report are prepared in that format for the first article."
+      ],
+      "formsTitle": "AS9102 forms, prepared for the first article when the order calls for them",
+      "forms": [
+        {
+          "tag": "Form 1",
+          "title": "Part number accountability",
+          "text": "Part identity, drawing revision, and whether the FAI is full or partial."
+        },
+        {
+          "tag": "Form 2",
+          "title": "Product accountability",
+          "text": "Materials, special processes and functional tests, with their certifications."
+        },
+        {
+          "tag": "Form 3",
+          "title": "Characteristic accountability",
+          "text": "Every design characteristic, its requirement and the measured result."
+        }
+      ],
+      "guides": [
+        "first-article-inspection-as9102-explained",
+        "how-to-read-a-cmm-inspection-report"
+      ]
+    },
+    "cmm": {
+      "label": "Dimensional Verification (CMM)",
+      "title": [
+        "Measure. Verify.",
+        "Document."
+      ],
+      "paragraphs": [
+        "Dimensional inspection supports component validation against customer drawings and defined requirements.",
+        "Measurement is carried out on a bridge-type coordinate measuring machine with a Renishaw UCC controller, in a dedicated inspection room separate from the shop floor."
+      ],
+      "reportTitle": "Dimensional reporting, as agreed in the inspection plan",
+      "report": [
+        "The nominal value.",
+        "The tolerance.",
+        "The measured value.",
+        "The deviation.",
+        "An in- or out-of-tolerance result."
+      ],
+      "image": {
+        "src": "/imgs/photos/cmm-room.webp",
+        "alt": "Coordinate measuring machine in the inspection room at the Basant plant",
+        "real": true
+      },
+      "footage": {
+        "src": "/video/cmm-impeller.mp4",
+        "poster": "/video/cmm-impeller.webp",
+        "title": "CMM inspection of an impeller",
+        "caption": "An impeller being measured on the CMM at the Basant plant. This footage shows the inspection process; acceptance criteria and reporting are agreed for each order."
+      }
+    },
+    "scanner": {
+      "label": "Hexagon 3D Scanning",
+      "title": [
+        "Capture the Surface.",
+        "Compare the Geometry."
+      ],
+      "paragraphs": [
+        "Hexagon scanning supports the capture of component surfaces for dimensional comparison and reverse engineering.",
+        "Scan data can be compared with CAD to study surface deviations, or used as the starting point for a CAD reconstruction. The inspection plan defines which features are checked by scanning and which require CMM measurement."
+      ],
+      "image": {
+        "src": "/imgs/web/industrial-3d-scanning.webp",
+        "width": 1024,
+        "height": 574,
+        "srcSet": "/imgs/web/industrial-3d-scanning-480.webp 480w, /imgs/web/industrial-3d-scanning-800.webp 800w, /imgs/web/industrial-3d-scanning.webp 1024w",
+        "alt": "An industrial 3D scanner beside a workstation displaying scanned cylindrical geometry",
+        "title": "Dell Precision laptop and Steinbichler 3D scanner",
+        "author": "Jakub Rychecký",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dell_Precision_laptop_and_Steinbichler_3D_scanner.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/"
+      },
+      "model": "",
+      "caption": "Illustrative industrial scanning workflow. This reference image does not show Basant’s Hexagon scanner.",
+      "items": [
+        "Surface capture and point-cloud data",
+        "CAD comparison and deviation review",
+        "Inputs for reverse engineering"
+      ]
+    },
+    "traceability": {
+      "label": "Traceability",
+      "title": [
+        "Know the Journey",
+        "of the Component."
+      ],
+      "text": "Traceability supports controlled manufacturing by connecting components with relevant production, inspection and documentation records.",
+      "items": [
+        {
+          "title": "Material certification",
+          "text": "Material certification is kept with the job record, so a delivered part can be traced to its material."
+        },
+        {
+          "title": "In-process control",
+          "text": "Critical features are checked during production, so variation is found while the job is still on the machine and can be corrected."
+        },
+        {
+          "title": "Inspection records",
+          "text": "Inspection results are kept with each order, so a component can be traced back to how it was made and measured."
+        },
+        {
+          "title": "Drawing revision",
+          "text": "Parts are made and inspected to the revision on the order, and revisions are tracked through the job."
+        },
+        {
+          "title": "Dispatch",
+          "text": "The completed components are released with the documentation agreed for the order."
+        }
+      ]
+    },
+    "inspection": {
+      "label": "Inspection & Calibration",
+      "title": [
+        "Match the Measurement",
+        "to the Requirement"
+      ],
+      "text": "Critical characteristics, the inspection method and the evidence required are reviewed together. Include any required calibration records, measuring uncertainty and customer approvals in your enquiry.",
+      "columns": [
+        "Equipment",
+        "Inspection capability",
+        "Confirm for your order"
+      ],
+      "rows": [
+        [
+          "Bridge-type CMM with Renishaw UCC controller",
+          "Dimensional and geometric verification against the drawing or CAD model.",
+          "Part access, measuring volume, uncertainty and current calibration evidence."
+        ],
+        [
+          "Hexagon scanner",
+          "Surface capture, CAD comparison and reverse-engineering inputs.",
+          "Part surface, feature access, scanning method and reporting scope."
+        ]
+      ]
+    }
+  },
+  "careers": {
+    "hero": {
+      "title": [
+        "Learn on the Job.",
+        "Grow in Engineering."
+      ],
+      "lead": "Build your career through practical manufacturing work in Jalandhar. Connect engineering, CNC machining and inspection, with learning and careful workmanship at every stage.",
+      "image": {
+        "src": "/imgs/generated/career-learning.webp",
+        "width": 1536,
+        "height": 1024,
+        "alt": "Illustration of a trainee learning CNC programming and machining with an experienced mentor"
+      },
+      "caption": "AI-generated illustration of on-the-job learning and career progression"
+    },
+    "team": {
+      "label": "Our Culture",
+      "title": "Engineering is a team effort.",
+      "text": [
+        "Engineers, programmers, machine operators and inspection professionals contribute to the same component. Drawing requirements, manufacturing questions and inspection results connect their work.",
+        "AS9100:D provides a shared framework for controlled processes, documented results and continuous improvement."
+      ],
+      "image": {
+        "src": "/imgs/photos/cmm-training.webp",
+        "alt": "A group attending a training session at a coordinate measuring machine workstation, supplied by Basant",
+        "real": true
+      },
+      "caption": "CMM training session · supplied by Basant"
+    },
+    "why": {
+      "label": "Learning Through the Work",
+      "title": "Understand the Whole Component.",
+      "items": [
+        {
+          "title": "Read the requirement",
+          "image": "/imgs/photos/ams-machining-center.webp",
+          "text": "Connect drawing features, tolerances and revision control to the component being made."
+        },
+        {
+          "title": "Plan the process",
+          "image": "/imgs/photos/machining-center-fixture.webp",
+          "text": "See how CAD/CAM, tooling and fixtures prepare a component for 5-axis or horizontal machining."
+        },
+        {
+          "title": "Prove the result",
+          "image": "/imgs/photos/cmm-room.webp",
+          "text": "Work within a AS9100:D · ISO 9001:2015 system certified by Intertek, with first article inspection and traceable records."
+        },
+        {
+          "title": "Connect the disciplines",
+          "image": "/imgs/photos/turning-center-operator-2.webp",
+          "text": "Engineering, machining and metrology on one site show how decisions at one stage affect the next."
+        }
+      ]
+    },
+    "areas": {
+      "label": "Who we look for",
+      "title": "Curious about how things are made.",
+      "text": "We look for people who are curious about how things are designed, manufactured, measured and improved. Whether your expertise lies in manufacturing, CNC programming, quality, CAD/CAM, inspection, operations or engineering, Basant offers opportunities to work closely with real manufacturing challenges.",
+      "items": [
+        "Manufacturing",
+        "CNC Programming",
+        "Quality",
+        "CAD/CAM",
+        "Inspection",
+        "Operations",
+        "Engineering"
+      ]
+    },
+    "paths": {
+      "label": "How to Apply",
+      "title": "Choose the route that fits you.",
+      "items": [
+        {
+          "title": "A posted vacancy",
+          "text": "Browse the current openings below. Apply from a role’s listing to attach that vacancy and its requirements to your application.",
+          "href": "/careers#roles",
+          "media": {
+            "src": "/imgs/photos/turning-center-operator.webp",
+            "alt": "A machinist at the control of a CNC turning center on the Basant shop floor",
+            "width": 1600,
+            "height": 901,
+            "real": true
+          }
+        },
+        {
+          "title": "An open application",
+          "text": "If no listed vacancy matches, tell us your preferred discipline and send your résumé. This introduces you to our team for relevant opportunities.",
+          "href": "/contact?type=careers#enquiry",
+          "media": {
+            "src": "/imgs/photos/mazak.webp",
+            "alt": "Mazak 5-axis machining center at the Basant plant",
+            "width": 1600,
+            "height": 901,
+            "real": true,
+            "objectPosition": "50% 40%"
+          }
+        }
+      ]
+    },
+    "internships": {
+      "label": "Students & Early Careers",
+      "title": [
+        "Start with Curiosity.",
+        "Learn by Doing."
+      ],
+      "text": "We welcome internship enquiries in CNC operating and CNC programming from students with a strong school record and the willingness to learn, practise and put new ideas into action.",
+      "learning": "Tell us about your studies, practical projects, interests and availability. Explain what you want to learn about safe machine operation, drawing interpretation or CNC programming.",
+      "note": "Send an internship enquiry so our team can discuss suitable training opportunities and availability with you.",
+      "href": "/contact?type=careers&role=CNC+Operating+%2F+Programming+Internship#enquiry",
+      "flyerUrl": "",
+      "applyUrl": ""
+    },
+    "roles": {
+      "label": "Open roles",
+      "title": "Current opportunities",
+      "loading": "Loading open roles…",
+      "empty": "No open roles are listed right now; send an open application.",
+      "emptyText": "We are always interested in meeting people who can contribute to our engineering and manufacturing journey."
+    },
+    "apply": {
+      "label": "Apply",
+      "title": [
+        "Don’t see the right position?",
+        "Send an application."
+      ],
+      "text": [
+        "Choose Careers on our Contact form, tell us the role you are interested in and upload your résumé.",
+        "A vacancy application is linked to a specific listed role. An open application introduces your skills when there is no matching vacancy; students can send a CNC internship enquiry."
+      ],
+      "general": "General application"
+    }
+  }
 }

@@ -39,3 +39,9 @@ Every API answer is one of `{ ok: true, data, meta?, requestId }` or
    `src/cms/defaults.ts`.
 2. `npm run defaults:sync`. The editor for `x` appears, inferred from the defaults.
 3. Add anything the defaults cannot say (photo slots, list limits, section toggles) in `lib/annotations.mjs`.
+
+## History and rollback
+
+- **Page history.** Every save, reset and restore of a page keeps a copy of the page (newest 50 per page). The editor's **History** button lists them with who and when, and **Restore** puts one back. A restore is itself a new entry, so it can be undone. A picture deleted from the library since is dropped to the site default instead of blocking the restore.
+- **Release rollback.** Each release keeps the editor data it was published from. On the **Publishing history** screen, **Restore** on an older release either restores the pages as drafts (review, then publish) or rolls the live site back at once (restores and publishes a new release, then rebuilds the website). All pages are checked first; if any cannot be restored, nothing changes. Releases published before this existed cannot be restored.
+- API: `GET /api/v1/entries/:key/history`, `POST /api/v1/entries/:key/history/:version/restore`, `POST /api/v1/releases/:id/restore` with `{ dryRun?, publish?, note? }`.

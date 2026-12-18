@@ -138,3 +138,14 @@ table.t { width: 100%; border-collapse: collapse; font-size: 14px; } table.t th,
 }
 @media (max-width: 520px) { .bar__brand img + img { display: none; } .btn { padding: 8px 14px; } .head { flex-direction: column; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* dialogs and tables never push the dialog wider than the screen; tables marked t--stack become one card per row on a phone */
+.dialog > * { min-width: 0; }
+.dialog .row--between { flex-wrap: wrap; }
+@media (max-width: 640px) {
+  .t--stack thead { display: none; }
+  .t--stack, .t--stack tbody, .t--stack tr, .t--stack td { display: block; width: 100%; }
+  .t--stack tr { padding: 12px 0; border-bottom: 1px solid var(--silver); }
+  .t--stack td { padding: 3px 0; border: 0; }
+  .t--stack td:empty { display: none; }
+}

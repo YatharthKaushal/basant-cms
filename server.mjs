@@ -12,6 +12,7 @@ import { defaults, loadDefaults } from './lib/defaults.mjs';
 import { COOLDOWN_SECONDS, deployConfigured, triggerDeploy } from './lib/deploy.mjs';
 import { env } from './lib/env.mjs';
 import { getEntry, listEntries, resetEntry, saveEntry } from './lib/entries.mjs';
+import { listHistory, restoreRelease, restoreRevision } from './lib/history.mjs';
 import { latestSnapshot, listReleases, publish, retryDeploy } from './lib/releases.mjs';
 
 const WEB = fileURLToPath(new URL('./web/', import.meta.url));
@@ -153,6 +154,17 @@ async function api(req, res, requestId, pathname) {
     return ok(res, requestId, await resetEntry(user, m[0]));
   }
 
+  if ((m = match(pathname, /^\/api\/v1\/entries\/([a-z0-9-]+)\/history$/))) {
+    only('GET');
+    await authorize(req, 'content:read', m[0]);
+    return ok(res, requestId, await listHistory(m[0]));
+  }
+  if ((m = match(pathname, /^\/api\/v1\/entries\/([a-z0-9-]+)\/history\/(\d+)\/restore$/))) {
+    only('POST');
+    const user = await authorize(req, 'content:write', m[0]);
+    return ok(res, requestId, await restoreRevision(user, m[0], Number(m[1])));
+  }
+
   if (pathname === '/api/v1/assets') {
     only('GET', 'POST');
     if (method === 'GET') {
@@ -186,6 +198,12 @@ async function api(req, res, requestId, pathname) {
     only('POST');
     await authorize(req, 'releases:publish');
     return ok(res, requestId, await retryDeploy(m[0]));
+  }
+  if ((m = match(pathname, /^\/api\/v1\/releases\/(rel_\d+)\/restore$/))) {
+    only('POST');
+    const user = await authorize(req, 'releases:publish');
+    const body = (await readJson(req)) ?? {};
+    return ok(res, requestId, await restoreRelease(user, m[0], { publish: body.publish === true, dryRun: body.dryRun === true, note: typeof body.note === 'string' ? body.note : '' }, publish));
   }
   if (pathname === '/api/v1/deploy') {
     only('POST');

@@ -196,6 +196,8 @@ async function editor(key) {
     S.dirtyGuard = null; toast('Reset to the website defaults.'); await refreshEntries(); editor(key);
   } }, 'Reset the whole page to defaults');
 
+  const historyBtn = h('button', { class: 'btn', type: 'button', onclick: () => openHistory(key, data.schema.title, { dirty: ed.isDirty, onRestored: () => { S.dirtyGuard = null; refreshEntries().then(() => editor(key)); } }) }, 'History');
+
   const guard = () => !ed.isDirty() || window.confirm('You have unsaved changes on this page. Leave without saving?');
   guard.dirty = ed.isDirty;
   S.dirtyGuard = guard;
@@ -237,9 +239,83 @@ async function editor(key) {
 
   clear(view).append(
     h('div', { class: 'crumb' }, link('/', 'Overview'), ' / ', data.schema.group),
-    h('div', { class: 'head' }, h('div', null, h('h1', null, data.schema.title), data.schema.description ? h('p', { class: 'lede' }, data.schema.description) : null), h('div', { class: 'actions' }, resetAll)),
+    h('div', { class: 'head' }, h('div', null, h('h1', null, data.schema.title), data.schema.description ? h('p', { class: 'lede' }, data.schema.description) : null), h('div', { class: 'actions' }, historyBtn, resetAll)),
     summary, conflict, ed.el,
     h('div', { class: 'savebar' }, status, h('div', { class: 'row' }, revertBtn, saveBtn)));
+}
+
+/* ------------------------------------------------------- history and rollback */
+const partLabel = (part) => (part === 'list' ? 'Items' : part === 'sections' ? 'Section switches' : part.replace(/[-_]/g, ' ').replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/^./, (c) => c.toUpperCase()));
+const actionText = (r) => (r.action === 'reset' ? 'Reset to the website defaults' : r.action === 'restore' ? (r.note || 'Restored an earlier version') : 'Saved');
+
+/** Every earlier version of one page, with a button to put it back. */
+async function openHistory(key, title, { dirty, onRestored }) {
+  const body = h('div', null, h('div', { class: 'skeleton', style: 'height:140px' }));
+  const dlg = modal(`History: ${title}`, body, { wide: true });
+  const load = async () => {
+    clear(body).append(h('div', { class: 'skeleton', style: 'height:140px' }));
+    const res = await get(`/entries/${key}/history`);
+    if (!document.body.contains(body)) return;
+    if (!res.ok) { clear(body).append(h('div', { class: 'note note--error', role: 'alert' }, describe(res.error, res.requestId), ' ', h('button', { class: 'btn btn--link', type: 'button', onclick: load }, 'Try again'))); return; }
+    if (!res.data.length) { clear(body).append(h('div', { class: 'empty' }, 'No changes have been saved on this page yet. Each save, reset and restore will be listed here.')); return; }
+    const restore = async (r, button) => {
+      const unsaved = dirty?.();
+      if (!(await confirmBox(`Restore the version from ${when(r.at)}?`, `${title} goes back to how it was then. The version it replaces stays in this history, so you can undo this. It is saved right away; publish to put it on the website.${unsaved ? ' You have unsaved changes on this page, and they will be lost.' : ''}`, { confirm: 'Restore this version' }))) return;
+      const out = await busy(button, () => post(`/entries/${key}/history/${r.version}/restore`));
+      if (!out.ok) { toast(describe(out.error, out.requestId), 'error'); if (out.error.fields) clear(body).prepend(h('div', { class: 'note note--error', role: 'alert' }, out.error.message, h('ul', null, Object.entries(out.error.fields).map(([p, m]) => h('li', null, `${p}: ${m}`))))); return; }
+      dlg.close();
+      toast(out.data.dropped ? `Restored. ${out.data.dropped} picture${out.data.dropped === 1 ? ' was' : 's were'} deleted from the library since, so the site default is used there.` : 'Restored. Publish to put it on the website.');
+      onRestored?.();
+    };
+    clear(body).append(h('p', { class: 'hint' }, `The last ${res.data.length} changes to this page, newest first.`), h('div', { style: 'overflow-x:auto' }, h('table', { class: 't t--stack' },
+      h('thead', null, h('tr', null, ['When', 'By', 'What changed', ''].map((c) => h('th', null, c)))),
+      h('tbody', null, res.data.map((r) => h('tr', null,
+        h('td', null, when(r.at), r.current ? h('div', null, h('span', { class: 'pill pill--y' }, 'Current')) : null),
+        h('td', null, r.by),
+        h('td', null, h('strong', null, actionText(r)), r.changed.length ? h('div', { class: 'hint' }, r.changed.map(partLabel).join(', ')) : null),
+        h('td', null, r.current ? null : h('button', { class: 'btn btn--small', type: 'button', onclick: (e) => restore(r, e.currentTarget) }, 'Restore'))))))));
+  };
+  load();
+}
+
+/** Put the pages back to an earlier release: as drafts to review, or straight away as a rollback of the live site. */
+async function openRestoreRelease(release, { onDone }) {
+  const body = h('div', { class: 'fields' }, h('div', { class: 'skeleton', style: 'height:90px' }));
+  const dlg = modal(`Restore release #${release.number}`, body);
+  const res = await post(`/releases/${release.id}/restore`, { dryRun: true });
+  if (!document.body.contains(body)) return;
+  if (!res.ok) { clear(body).append(h('div', { class: 'note note--error', role: 'alert' }, describe(res.error, res.requestId))); return; }
+  const changes = res.data.changes;
+  if (!changes.length) { clear(body).append(h('p', null, `Every page already matches release #${release.number}. There is nothing to restore.`)); return; }
+  const asDrafts = h('input', { type: 'radio', name: 'restore-mode', checked: true });
+  const live = h('input', { type: 'radio', name: 'restore-mode' });
+  const go = h('button', { class: 'btn btn--primary', type: 'button' }, 'Restore as drafts');
+  const out = h('div');
+  const update = () => { go.textContent = live.checked ? 'Roll back the website now' : 'Restore as drafts'; };
+  asDrafts.onchange = update; live.onchange = update;
+  clear(body).append(
+    h('p', null, `${changes.length} page${changes.length === 1 ? ' goes' : 's go'} back to how ${changes.length === 1 ? 'it was' : 'they were'} in release #${release.number}:`),
+    h('ul', null, changes.map((c) => h('li', null, c.title))),
+    h('label', { class: 'switch' }, asDrafts, h('span', null, h('strong', null, 'Restore as drafts. '), 'Review them, then publish when you are happy. The website does not change yet.')),
+    h('label', { class: 'switch' }, live, h('span', null, h('strong', null, 'Roll back the website now. '), 'Restores the pages and publishes straight away as a new release, then rebuilds the website.')),
+    h('p', { class: 'hint' }, 'Nothing is lost: what each page has now stays in that page\'s History, and this release stays in the list.'),
+    out, h('div', { class: 'row' }, go));
+  go.onclick = async () => {
+    clear(out);
+    const r = await busy(go, () => post(`/releases/${release.id}/restore`, { publish: live.checked }));
+    if (!r.ok) {
+      const f = r.error.fields ? Object.entries(r.error.fields) : [];
+      out.append(h('div', { class: 'note note--error', role: 'alert' }, describe(r.error, r.requestId), f.length ? h('ul', null, f.map(([p, m]) => h('li', null, `${p}: ${m}`))) : null));
+      return;
+    }
+    const t = r.data.published ? deployText(r.data.published.deploy) : null;
+    out.append(h('div', { class: `note note--${t ? t.kind : 'ok'}`, role: 'status' }, h('strong', null, r.data.published ? `Rolled back: release #${r.data.published.number} is published. ` : 'Restored as drafts. '), t ? t.text : 'Review each page, then publish.',
+      r.data.dropped ? h('p', null, `${r.data.dropped} picture${r.data.dropped === 1 ? ' was' : 's were'} deleted from the library since, so the site default is used there.`) : null));
+    go.hidden = true; asDrafts.disabled = true; live.disabled = true;
+    toast(r.data.published ? `Rolled back. Release #${r.data.published.number} published.` : 'Restored as drafts.');
+    await refreshEntries();
+    onDone?.();
+  };
 }
 
 /* ----------------------------------------------------------- asset picking */
@@ -395,15 +471,17 @@ async function releasesScreen(view) {
   document.title = 'Publishing history · Basant CMS';
   const rebuild = h('button', { class: 'btn', type: 'button', onclick: () => busy(rebuild, async () => { const r = await post('/deploy'); if (r.ok) toast('Website rebuild started. It takes about two minutes.'); else toast(describe(r.error, r.requestId), 'error'); }) }, 'Rebuild the website now');
   const body = h('div', null, h('div', { class: 'skeleton', style: 'height:120px' }));
-  view.append(h('div', { class: 'head' }, h('div', null, h('h1', null, 'Publishing history'), h('p', { class: 'lede' }, 'Every publish is kept as a numbered release. The website always builds from the latest one.')), h('div', { class: 'actions' }, rebuild)), body);
+  view.append(h('div', { class: 'head' }, h('div', null, h('h1', null, 'Publishing history'), h('p', { class: 'lede' }, 'Every publish is kept as a numbered release. The website always builds from the latest one, and any earlier release can be restored.')), h('div', { class: 'actions' }, rebuild)), body);
   const res = await get('/releases');
   if (!document.body.contains(body)) return;
   if (!res.ok) { clear(body).append(h('div', { class: 'note note--error', role: 'alert' }, describe(res.error, res.requestId), ' ', h('button', { class: 'btn btn--link', type: 'button', onclick: () => { clear(view); releasesScreen(view); } }, 'Try again'))); return; }
   if (!res.data.length) { clear(body).append(h('div', { class: 'empty' }, 'Nothing has been published yet. The website shows its built-in content.')); return; }
-  clear(body).append(h('div', { style: 'overflow-x:auto' }, h('table', { class: 't' }, h('thead', null, h('tr', null, ['Release', 'Published', 'By', 'Website rebuild', ''].map((c) => h('th', null, c)))), h('tbody', null, res.data.map((r) => {
+  clear(body).append(h('div', { style: 'overflow-x:auto' }, h('table', { class: 't t--stack' }, h('thead', null, h('tr', null, ['Release', 'Published', 'By', 'Website rebuild', ''].map((c) => h('th', null, c)))), h('tbody', null, res.data.map((r) => {
     const t = deployText(r.deploy);
     const retry = r.deploy?.status === 'failed' ? h('button', { class: 'btn btn--small', type: 'button', onclick: (e) => busy(e.currentTarget, async () => { const x = await post(`/releases/${r.id}/deploy`); if (x.ok) { toast('Rebuild started.'); clear(view); releasesScreen(view); } else toast(describe(x.error, x.requestId), 'error'); }) }, 'Try the rebuild again') : null;
-    return h('tr', null, h('td', null, h('strong', null, `#${r.number}`), r.note ? h('div', { class: 'hint' }, r.note) : null), h('td', null, when(r.createdAt)), h('td', null, r.createdBy), h('td', null, h('span', { class: `pill ${r.deploy?.status === 'triggered' ? 'pill--ok' : r.deploy?.status === 'failed' ? 'pill--r' : 'pill--g'}` }, r.deploy?.status === 'triggered' ? 'Started' : r.deploy?.status === 'failed' ? 'Failed' : 'Not configured'), t.kind === 'error' ? h('div', { class: 'hint' }, r.deploy.message) : null), h('td', null, retry));
+    const isLive = r.id === res.data[0].id;
+    const restoreBtn = isLive ? null : r.restorable ? h('button', { class: 'btn btn--small', type: 'button', onclick: () => openRestoreRelease(r, { onDone: () => { clear(view); releasesScreen(view); } }) }, 'Restore') : h('span', { class: 'hint' }, 'Cannot restore (published before restoring existed)');
+    return h('tr', null, h('td', null, h('strong', null, `#${r.number}`), isLive ? h('span', null, ' ', h('span', { class: 'pill pill--y' }, 'Live')) : null, r.note ? h('div', { class: 'hint' }, r.note) : null), h('td', null, when(r.createdAt)), h('td', null, r.createdBy), h('td', null, h('span', { class: `pill ${r.deploy?.status === 'triggered' ? 'pill--ok' : r.deploy?.status === 'failed' ? 'pill--r' : 'pill--g'}` }, r.deploy?.status === 'triggered' ? 'Started' : r.deploy?.status === 'failed' ? 'Failed' : 'Not configured'), t.kind === 'error' ? h('div', { class: 'hint' }, r.deploy.message) : null), h('td', null, h('div', { class: 'row' }, retry, restoreBtn)));
   })))));
 }
 
