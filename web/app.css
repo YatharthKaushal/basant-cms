@@ -13,18 +13,31 @@
   --hover: #e7e7e7; --shimmer: #fafafa; --danger-ink: #7a1710; --danger-line: #f0b8b3; --warn-line: #ecd780;
   color-scheme: light dark;
 }
-/* Dark theme: follows the system setting. --white is the surface, --black the text colour, so swapping them re-themes every screen. */
+/* Dark theme: follows the system setting until the person picks one with the header switch (kept in this browser). --white is the surface, --black the text colour, so swapping them re-themes every screen. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme='light']) {
     --black: #f2f2f2; --white: #171717; --graphite: #d4d4d4; --steel: #a8a8a8; --silver: #4d4d4d;
     --light: #222; --line: #333; --hover: #2c2c2c; --shimmer: #2a2a2a;
     --danger: #ff6b61; --danger-bg: #3a1815; --danger-ink: #ffb4ab; --danger-line: #6b2a25;
     --ok: #62d08c; --ok-bg: #143322; --warn-bg: #3a3213; --warn-line: #6e5f1c;
     --bar-bg: #000; --toast-bg: #2e2e2e;
   }
-  .login__card img { background: #000; }
-  .frame img, .frame video, .asset__thumb img { filter: none; }
+  :root:not([data-theme='light']) .login__card img { background: #000; }
 }
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --black: #f2f2f2; --white: #171717; --graphite: #d4d4d4; --steel: #a8a8a8; --silver: #4d4d4d;
+  --light: #222; --line: #333; --hover: #2c2c2c; --shimmer: #2a2a2a;
+  --danger: #ff6b61; --danger-bg: #3a1815; --danger-ink: #ffb4ab; --danger-line: #6b2a25;
+  --ok: #62d08c; --ok-bg: #143322; --warn-bg: #3a3213; --warn-line: #6e5f1c;
+  --bar-bg: #000; --toast-bg: #2e2e2e;
+}
+:root[data-theme='light'] { color-scheme: light; }
+
+/* theme switch: a small pill with a sun and a moon, the active one highlighted */
+.theme { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border: 2px solid #555; border-radius: 999px; background: transparent; cursor: pointer; }
+.theme svg { width: 18px; height: 18px; padding: 3px; box-sizing: content-box; border-radius: 50%; color: #cfcfcf; }
+.theme[data-mode='light'] svg:first-child, .theme[data-mode='dark'] svg:last-child { background: var(--yellow); color: #111; }
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--white); color: var(--black); font: 400 15px/1.55 var(--font-body); }

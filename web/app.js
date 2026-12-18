@@ -10,6 +10,21 @@ const root = document.getElementById('app');
 const drawRoot = () => { root.className = ''; root.removeAttribute('role'); return clear(root); };
 const S = { user: null, health: null, entries: [], websiteOrigin: '', dirtyGuard: null };
 
+/* ------------------------------------------------------------ theme switch */
+const SVG = 'http://www.w3.org/2000/svg';
+function icon(paths) { const s = document.createElementNS(SVG, 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor'); s.setAttribute('stroke-width', '2'); s.setAttribute('stroke-linecap', 'round'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = paths; return s; }
+const systemDark = () => window.matchMedia('(prefers-color-scheme: dark)').matches;
+const currentTheme = () => document.documentElement.dataset.theme || (systemDark() ? 'dark' : 'light');
+function themeSwitch() {
+  const button = h('button', { class: 'theme', type: 'button', title: 'Switch between light and dark', 'aria-label': 'Dark theme' },
+    icon('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
+    icon('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'));
+  const paint = () => { const mode = currentTheme(); button.dataset.mode = mode; button.setAttribute('role', 'switch'); button.setAttribute('aria-checked', String(mode === 'dark')); };
+  button.onclick = () => { const next = currentTheme() === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = next; try { localStorage.setItem('basant-cms-theme', next); } catch { /* storage blocked: applies for this visit only */ } paint(); };
+  paint();
+  return button;
+}
+
 /* ---------------------------------------------------------------- routing */
 const routes = [
   [/^\/$/, () => dashboard], [/^\/e\/([a-z0-9-]+)$/, (m) => () => editor(m[1])],
@@ -88,6 +103,7 @@ function shell(content, active) {
     link('/', [h('img', { src: '/logo-symbol.svg', alt: '' }), h('img', { src: '/logo-word.svg', alt: 'Basant' })], { class: 'bar__brand', 'aria-label': 'Basant CMS overview' }),
     h('span', { class: 'bar__title' }, 'Content'),
     h('span', { class: 'bar__spacer' }),
+    themeSwitch(),
     h('span', { class: 'who' }, S.user.username),
     h('button', { class: 'btn btn--small', type: 'button', onclick: signOut }, 'Sign out'),
     h('button', { class: 'btn btn--small btn--primary', type: 'button', onclick: openPublish }, 'Publish ', h('span', { id: 'pub-count' }, String(pending))));
