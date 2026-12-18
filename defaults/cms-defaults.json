@@ -574,7 +574,11 @@
         "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/"
       },
       "referenceCaption": "Five-axis machining of a fixtured workpiece",
-      "video": null
+      "video": {
+        "src": "/video/hero-01.mp4",
+        "poster": "/video/hero-01.webp"
+      },
+      "videoCaption": "Machining hall, Basant plant"
     },
     {
       "id": "space",
@@ -605,7 +609,11 @@
         "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
       },
       "referenceCaption": "Mounting brackets and interfaces for geometry review",
-      "video": null
+      "video": {
+        "src": "/video/hero-03.mp4",
+        "poster": "/video/hero-03.webp"
+      },
+      "videoCaption": "CMM inspection room, Basant plant"
     },
     {
       "id": "energy",
@@ -636,7 +644,11 @@
         "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
       },
       "referenceCaption": "Bladed rotating component held in a machining fixture",
-      "video": null
+      "video": {
+        "src": "/video/cmm-impeller.mp4",
+        "poster": "/video/cmm-impeller.webp"
+      },
+      "videoCaption": "CMM inspection of an impeller, Basant plant"
     }
   ],
   "infrastructure": {

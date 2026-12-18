@@ -6,7 +6,7 @@ website shows nothing (or its existing fallback) until it is filled.
 
 | # | Request | Where in the CMS | Seeded with |
 |---|---------|------------------|-------------|
-| 1 | Energy replaces Defence / UAV; AI industry videos | Industries: copy, plant photo, reference photo, **Industry film** for each of the three | Copy and photos seeded. Films: empty, the plant photo shows meanwhile |
+| 1 | Energy replaces Defence / UAV; AI industry videos | Industries: copy, plant photo, reference photo, **Industry film** for each of the three | Copy, photos and a film each: real plant footage that matches (machining hall, CMM room, impeller inspection) until films of Basant's own parts arrive |
 | 2 | Industries photo layout | Layout only (code) | n/a |
 | 3a | Infrastructure hero plant film | Infrastructure: Plant film | Plant film (N2E) |
 | 3b | Installed machines, job size | Installed machines (three machines, capacity text, photo) | Mazak, Haas, CMM. The list is fixed at three because the pages read the machines by position: a longer list needs a code change |
