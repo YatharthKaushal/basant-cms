@@ -45,3 +45,17 @@ test('the sidebar dot follows content, not version numbers', () => {
   assert.equal(differsFromLive(undefined, live, 'quality'), false, 'a page never edited and never published');
   assert.equal(differsFromLive({ version: 2, data: {} }, { number: 1, versions: { contact: 1 } }, 'contact'), true, 'an old release without recorded state falls back to versions');
 });
+
+test('where a file is used: the slot is named by the page, section and field the editor sees', async () => {
+  const { locate } = await import('../lib/usage.mjs');
+  const { schemas } = loadDefaults();
+  const found = [];
+  locate(schemas.quality.root, { scanner: { image: { assetId: 'asset_x' } } }, [], found);
+  assert.equal(found.length, 1);
+  assert.equal(found[0].assetId, 'asset_x');
+  assert.match(found[0].field, /Scanner/);
+  const list = [];
+  locate(schemas.services.root, { items: [{ image: { assetId: 'asset_a' } }, { image: { assetId: 'asset_b' } }] }, [], list);
+  assert.deepEqual(list.map((f) => f.assetId), ['asset_a', 'asset_b']);
+  assert.notEqual(list[0].field, list[1].field, 'each list item is named separately');
+});

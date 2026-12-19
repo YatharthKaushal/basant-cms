@@ -450,6 +450,7 @@ function libraryPanel({ type, currentId, onPick, slot }) {
   const card = (a, chosen) => assetCard(a, { chosen, onPick, slot, onChange: () => load(true), selection: selectable ? { has: (id) => selected.has(id), toggle: (asset, on) => { if (on) selected.set(asset.id, asset); else selected.delete(asset.id); renderBulk(); } } : null });
   function renderBulk() {
     bulk.hidden = !selected.size;
+    grid.classList.toggle('library--selecting', selected.size > 0);
     if (!selected.size) return;
     const items = [...selected.values()];
     const downloadAll = h('button', { class: 'btn btn--small', type: 'button', onclick: () => downloadMany(items) }, 'Download');
@@ -473,6 +474,7 @@ function assetCard(a, { chosen, onPick, onChange, slot, selection }) {
   const thumb = h('div', { class: 'asset__thumb' }, a.thumb ? h('img', { src: a.thumb, alt: a.alt || '', loading: 'lazy' }) : null);
   const name = a.publicId.split('/').pop();
   const body = [thumb, h('div', { class: 'asset__meta' }, h('strong', null, name), h('span', null, `${a.resourceType === 'video' ? 'Video' : 'Image'}${a.width ? ` · ${a.width}×${a.height}` : ''} · ${bytes(a.bytes)}`))];
+  if (a.usage) body.push(h('div', { class: 'asset__meta asset__meta--tight' }, usageBadge(a)));
   if (fit && fit.level !== 'ok') body.push(h('div', { class: 'asset__meta' }, h('span', { class: `fit fit--${fit.level}` }, fit.level === 'blocked' ? 'Too small for this spot' : 'A little small for this spot')));
   const card = h('div', { class: `asset${chosen ? ' asset--chosen' : ''}${fit?.level === 'blocked' ? ' asset--blocked' : ''}` });
   if (onPick) card.append(h('button', { class: 'pick', type: 'button', 'aria-label': `Use ${name}`, onclick: () => (fit?.level === 'blocked' ? toast(fit.message, 'error') : onPick(a)) }, body));
@@ -484,12 +486,39 @@ function assetCard(a, { chosen, onPick, onChange, slot, selection }) {
     card.append(h('label', { class: 'asset__check', title: 'Select' }, box));
   }
   card.append(kebab(`Actions for ${name}`, [
+    { label: 'Where it is used', run: () => showUsage(a) },
     { label: a.alt ? 'Edit description' : 'Add description', run: () => editAlt(a, onChange) },
     { label: 'Download original', href: `/api/v1/assets/${a.id}/download` },
     { label: 'Delete', danger: true, run: () => removeAsset(a, onChange) },
   ]));
   return card;
 }
+/** "In use" / "Not on any page" for a library card, from the counts the list sends. */
+function usageBadge(a) {
+  const u = a.usage || { draft: 0, published: 0, history: 0 };
+  const on = u.draft + u.published;
+  const text = on ? (u.published ? 'Live on the site' : 'Chosen on a page, not live yet') : u.history ? 'Only in page history' : 'Not on any page';
+  return h('button', { class: `usage usage--${on ? (u.published ? 'live' : 'draft') : u.history ? 'history' : 'none'}`, type: 'button', title: 'See where this file is used', onclick: (e) => { e.stopPropagation(); showUsage(a); } }, text);
+}
+const openLink = (key, dlg) => { const a = link(`/e/${key}`, 'Open page', { class: 'btn btn--small' }); a.addEventListener('click', () => dlg.close()); return a; };
+/** Where a file is used, each with a link to open that page. */
+async function showUsage(a) {
+  const name = a.publicId.split('/').pop();
+  const body = h('div', { class: 'fields' }, h('div', { class: 'skeleton', style: 'height:80px' }));
+  const dlg = modal(`Where it is used: ${name}`, body, { wide: true });
+  const res = await get(`/assets/${a.id}/usages`);
+  if (!document.body.contains(body)) return;
+  if (!res.ok) { clear(body).append(h('div', { class: 'note note--error', role: 'alert' }, describe(res.error, res.requestId))); return; }
+  const rows = res.data;
+  const footnote = h('p', { class: 'hint' }, 'Pictures the website ships with are not tracked here. A file shows as not on any page until it is chosen on one. Deleting a file that is only in page history means that history entry can no longer bring the picture back.');
+  if (!rows.length) { clear(body).append(h('p', null, 'This file is not chosen on any page and is not in any page history.'), footnote); return; }
+  const byKey = new Map();
+  for (const r of rows) { const list = byKey.get(r.key) ?? []; list.push(r); byKey.set(r.key, list); }
+  clear(body).append(...[...byKey.entries()].map(([key, list]) => h('div', { class: 'chg' },
+    h('div', { class: 'row row--between' }, h('strong', null, list[0].title), openLink(key, dlg)),
+    h('ul', { class: 'usage__list' }, list.map((r) => h('li', null, h('span', { class: `pill${r.kind === 'published' ? ' pill--ok' : r.kind === 'draft' ? ' pill--y' : ' pill--g'}` }, r.kind === 'history' ? `History v${r.version}` : r.kind === 'published' ? `Live (release ${r.version})` : 'Chosen'), ' ', r.field || 'Whole page'))))), footnote);
+}
+
 /* A vertical three-dot button with a small menu. One menu is open at a time; Escape, a click elsewhere or choosing an item closes it. */
 let openMenu = null;
 function closeMenu() {

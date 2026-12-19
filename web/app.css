@@ -152,11 +152,24 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { border-color
 .asset button.pick { border: 0; background: none; padding: 0; cursor: pointer; text-align: left; }
 .asset--chosen { border-color: var(--black); }
 .asset--actions { position: relative; } .asset--menu { z-index: 6; } .asset--selected { border-color: var(--yellow); box-shadow: 0 0 0 2px var(--yellow); }
-.asset__check { position: absolute; top: 8px; left: 8px; z-index: 3; width: 34px; height: 34px; display: grid; place-items: center; background: var(--white); border: 2px solid var(--silver); cursor: pointer; }
-.asset__check input { width: 18px; height: 18px; margin: 0; cursor: pointer; accent-color: var(--yellow-deep); }
+.asset__check { position: absolute; top: 2px; left: 2px; z-index: 3; width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer; }
+.asset__check input { appearance: none; -webkit-appearance: none; width: 22px; height: 22px; margin: 0; cursor: pointer; border: 2px solid #fff; border-radius: 4px; background: rgba(0, 0, 0, 0.5); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45), 0 1px 4px rgba(0, 0, 0, 0.5); display: grid; place-items: center; transition: background 0.12s, border-color 0.12s; }
+.asset__check input::after { content: ''; width: 6px; height: 11px; border: solid #111; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg) translate(-1px, -1px); opacity: 0; }
+.asset__check input:checked { background: var(--yellow); border-color: var(--yellow); }
+.asset__check input:checked::after { opacity: 1; }
+.asset__check input:focus-visible, .kebab:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+@media (hover: hover) {
+  .asset__check { opacity: 0; transition: opacity 0.12s; }
+  .asset:hover .asset__check, .asset__check:focus-within, .library--selecting .asset__check, .asset--selected .asset__check { opacity: 1; }
+}
 .kebab-wrap { position: absolute; top: 8px; right: 8px; z-index: 4; }
-.kebab { width: 34px; height: 34px; padding: 0; display: grid; place-items: center; background: var(--white); color: var(--black); border: 2px solid var(--silver); cursor: pointer; }
-.kebab:hover, .kebab[aria-expanded='true'] { border-color: var(--black); }
+.kebab { width: 34px; height: 34px; padding: 0; display: grid; place-items: center; background: rgba(0, 0, 0, 0.5); color: #fff; border: 0; border-radius: 4px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5); cursor: pointer; transition: background 0.12s; }
+.kebab:hover, .kebab[aria-expanded='true'] { background: rgba(0, 0, 0, 0.8); }
+.usage { display: inline-block; justify-self: start; padding: 2px 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.02em; border: 0; border-radius: 3px; cursor: pointer; background: var(--light); color: var(--steel); }
+.usage--live { background: var(--ok-bg); color: var(--ok); } .usage--draft { background: var(--warn-bg); color: var(--black); } .usage--history { background: var(--light); color: var(--steel); } .usage--none { background: var(--light); color: var(--steel); }
+.usage:hover { filter: brightness(1.15); text-decoration: underline; }
+.asset__meta--tight { padding-top: 0; }
+.usage__list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; font-size: 13px; overflow-wrap: anywhere; }
 .kebab__dots { width: 4px; height: 4px; border-radius: 50%; background: currentColor; box-shadow: 0 -7px 0 currentColor, 0 7px 0 currentColor; }
 .menu { position: absolute; right: 0; top: calc(100% + 4px); min-width: 190px; background: var(--white); border: 2px solid var(--black); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); display: grid; }
 .menu[hidden] { display: none; }

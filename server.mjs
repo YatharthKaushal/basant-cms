@@ -12,6 +12,7 @@ import { defaults, loadDefaults } from './lib/defaults.mjs';
 import { COOLDOWN_SECONDS, deployConfigured, triggerDeploy } from './lib/deploy.mjs';
 import { env } from './lib/env.mjs';
 import { changesAgainstLive, changesInRevision } from './lib/changes.mjs';
+import { usageCounts, usageIndex } from './lib/usage.mjs';
 import { getEntry, listEntries, resetEntry, saveEntry } from './lib/entries.mjs';
 import { downloadUrlFor, streamEntriesExport, streamLibraryExport, streamSiteFile } from './lib/export.mjs';
 import { listHistory, restoreRelease, restoreRevision } from './lib/history.mjs';
@@ -183,7 +184,8 @@ async function api(req, res, requestId, pathname) {
       await authorize(req, 'assets:read');
       const url = new URL(req.url, 'http://x');
       const page = await assets.listAssets({ type: url.searchParams.get('type'), q: url.searchParams.get('q'), before: url.searchParams.get('before') });
-      return ok(res, requestId, page.items, { cursor: page.next, cloudinary: assets.cloudinaryConfigured() });
+      const index = await usageIndex();
+      return ok(res, requestId, page.items.map((a) => ({ ...a, usage: usageCounts(index.get(a.id)) })), { cursor: page.next, cloudinary: assets.cloudinaryConfigured() });
     }
     const user = await authorize(req, 'assets:write');
     return ok(res, requestId, await assets.registerAsset(user, (await readJson(req)) ?? {}), undefined, 201);
@@ -217,6 +219,11 @@ async function api(req, res, requestId, pathname) {
     const keys = (url.searchParams.get('entries') || '').split(',').map((k) => k.trim()).filter(Boolean);
     if (keys.some((k) => !/^[a-z0-9-]+$/.test(k))) throw new AppError('VALIDATION_FAILED', 'Name the pages to export by their keys, separated by commas, or leave it out for all pages.');
     return streamEntriesExport(res, user, { keys, withMedia: url.searchParams.get('media') !== '0' });
+  }
+  if ((m = match(pathname, /^\/api\/v1\/assets\/([A-Za-z0-9_-]+)\/usages$/))) {
+    only('GET');
+    await authorize(req, 'assets:read');
+    return ok(res, requestId, (await usageIndex()).get(m[0]) ?? []);
   }
   if ((m = match(pathname, /^\/api\/v1\/assets\/([A-Za-z0-9_-]+)$/))) {
     only('PATCH', 'DELETE');
