@@ -495,10 +495,10 @@ function assetCard(a, { chosen, onPick, onChange, slot, selection }) {
 }
 /** "In use" / "Not on any page" for a library card, from the counts the list sends. */
 function usageBadge(a) {
-  const u = a.usage || { draft: 0, published: 0, history: 0 };
+  const u = a.usage || { draft: 0, published: 0, history: 0, default: 0 };
   const on = u.draft + u.published;
-  const text = on ? (u.published ? 'Live on the site' : 'Chosen on a page, not live yet') : u.history ? 'Only in page history' : 'Not on any page';
-  return h('button', { class: `usage usage--${on ? (u.published ? 'live' : 'draft') : u.history ? 'history' : 'none'}`, type: 'button', title: 'See where this file is used', onclick: (e) => { e.stopPropagation(); showUsage(a); } }, text);
+  const text = on ? (u.published ? 'Live on the site' : 'Chosen on a page, not live yet') : u.default ? `Website default, ${u.default} place${u.default === 1 ? '' : 's'}` : u.history ? 'Only in page history' : 'Not on any page';
+  return h('button', { class: `usage usage--${on ? (u.published ? 'live' : 'draft') : u.default ? 'live' : u.history ? 'history' : 'none'}`, type: 'button', title: 'See where this file is used', onclick: (e) => { e.stopPropagation(); showUsage(a); } }, text);
 }
 const openLink = (key, dlg) => { const a = link(`/e/${key}`, 'Open page', { class: 'btn btn--small' }); a.addEventListener('click', () => dlg.close()); return a; };
 /** Where a file is used, each with a link to open that page. */
@@ -510,13 +510,13 @@ async function showUsage(a) {
   if (!document.body.contains(body)) return;
   if (!res.ok) { clear(body).append(h('div', { class: 'note note--error', role: 'alert' }, describe(res.error, res.requestId))); return; }
   const rows = res.data;
-  const footnote = h('p', { class: 'hint' }, 'Pictures the website ships with are not tracked here. A file shows as not on any page until it is chosen on one. Deleting a file that is only in page history means that history entry can no longer bring the picture back.');
+  const footnote = h('p', { class: 'hint' }, '"Website default" means the page shows this picture because nothing else is chosen there. Choose another file on that page to replace it; this copy stays in the library. Deleting a file that is only in page history means that history entry can no longer bring the picture back.');
   if (!rows.length) { clear(body).append(h('p', null, 'This file is not chosen on any page and is not in any page history.'), footnote); return; }
   const byKey = new Map();
   for (const r of rows) { const list = byKey.get(r.key) ?? []; list.push(r); byKey.set(r.key, list); }
   clear(body).append(...[...byKey.entries()].map(([key, list]) => h('div', { class: 'chg' },
     h('div', { class: 'row row--between' }, h('strong', null, list[0].title), openLink(key, dlg)),
-    h('ul', { class: 'usage__list' }, list.map((r) => h('li', null, h('span', { class: `pill${r.kind === 'published' ? ' pill--ok' : r.kind === 'draft' ? ' pill--y' : ' pill--g'}` }, r.kind === 'history' ? `History v${r.version}` : r.kind === 'published' ? `Live (release ${r.version})` : 'Chosen'), ' ', r.field || 'Whole page'))))), footnote);
+    h('ul', { class: 'usage__list' }, list.map((r) => h('li', null, h('span', { class: `pill${r.kind === 'published' || r.kind === 'default' ? ' pill--ok' : r.kind === 'draft' ? ' pill--y' : ' pill--g'}` }, r.kind === 'history' ? `History v${r.version}` : r.kind === 'published' ? `Live (release ${r.version})` : r.kind === 'default' ? 'Website default' : 'Chosen'), ' ', r.field || 'Whole page'))))), footnote);
 }
 
 /* A vertical three-dot button with a small menu. One menu is open at a time; Escape, a click elsewhere or choosing an item closes it. */

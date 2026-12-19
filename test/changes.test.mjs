@@ -59,3 +59,17 @@ test('where a file is used: the slot is named by the page, section and field the
   assert.deepEqual(list.map((f) => f.assetId), ['asset_a', 'asset_b']);
   assert.notEqual(list[0].field, list[1].field, 'each list item is named separately');
 });
+
+test('a slot nobody changed counts as using the website file; a chosen file takes it over', async () => {
+  const { locateDefaults } = await import('../lib/usage.mjs');
+  const { defaults, schemas } = loadDefaults();
+  const unchanged = [];
+  locateDefaults(schemas.quality.root, defaults.quality, undefined, [], unchanged);
+  assert.ok(unchanged.some((f) => f.source === defaults.quality.scanner.image.src && /Scanner/.test(f.field)));
+  const changed = [];
+  locateDefaults(schemas.quality.root, defaults.quality, { scanner: { image: { assetId: 'asset_x' } } }, [], changed);
+  assert.ok(!changed.some((f) => f.source === defaults.quality.scanner.image.src), 'the chosen file replaces the default there');
+  const list = [];
+  locateDefaults(schemas.services.root, defaults.services, undefined, [], list);
+  assert.ok(list.filter((f) => /Service picture/.test(f.field)).length >= 4, 'every card of a list is found');
+});
