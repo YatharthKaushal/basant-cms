@@ -248,6 +248,7 @@
         "src": "/video/hero-01.mp4",
         "poster": "/video/hero-01.webp"
       },
+      "videoLabel": "Machining hall at the Basant plant",
       "facts": [
         "AS9100:D · ISO 9001:2015",
         "Simultaneous 5-axis machining",
@@ -264,9 +265,9 @@
       "text": "Simultaneous 5-axis machining, CMM inspection against the drawing and the plant behind both, for aerospace, space and energy components.",
       "video": {
         "src": "/video/basant-at-work.mp4",
-        "poster": "/video/basant-at-work.webp",
-        "label": "Film: 5-axis machining, CMM inspection of an impeller and the Basant plant"
+        "poster": "/video/basant-at-work.webp"
       },
+      "videoLabel": "Film: 5-axis machining, CMM inspection of an impeller and the Basant plant",
       "videoPortrait": {
         "src": "/video/basant-at-work-portrait.mp4",
         "poster": "/video/basant-at-work-portrait.webp"
@@ -410,6 +411,11 @@
         "Measured against",
         "your requirements."
       ],
+      "image": {
+        "src": "/imgs/photos/cmm-room.webp",
+        "alt": "Coordinate measuring machine in the inspection room at the Basant plant",
+        "real": true
+      },
       "caption": "Actual CMM inspection room · Basant plant",
       "text": "Certified by Intertek to AS9100:D and ISO 9001:2015 for the manufacture of precision machined components and assemblies. Inspection requirements and the documents supplied are agreed against your order.",
       "certificate": "0255722-00"
@@ -426,7 +432,8 @@
         "src": "/imgs/photos/factory-front.webp",
         "alt": "Front of the Basant plant",
         "real": true
-      }
+      },
+      "caption": "The Basant plant, Jalandhar"
     },
     "purpose": {
       "label": "Mission & Vision",
@@ -523,6 +530,8 @@
         "alt": "EEPC India Green Awards plaque recognizing Basant Autotech LLP as a silver award winner in the small and micro enterprise category",
         "real": true
       },
+      "awardCaption": "EEPC India Green Awards · Silver award plaque supplied by Basant",
+      "awardLinkLabel": "View full-size EEPC India silver award plaque",
       "milestones": []
     },
     "leadership": {
@@ -538,7 +547,13 @@
           "role": "Founder",
           "profile": "Founder of Basant Autotech LLP.",
           "linkedin": null,
-          "photo": null
+          "photo": {
+            "src": "/imgs/photos/founder-ak-jain.webp",
+            "alt": "A. K. Jain, Founder of Basant Autotech LLP",
+            "width": 800,
+            "height": 800,
+            "real": true
+          }
         },
         {
           "name": "Tushar Jain",
@@ -553,7 +568,8 @@
         "src": "/imgs/photos/exhibition-stall.webp",
         "alt": "Basant exhibition stall",
         "real": true
-      }
+      },
+      "photoCaption": "Basant Autotech LLP at an industry exhibition"
     },
     "values": {
       "label": "Our Values",
@@ -644,7 +660,8 @@
         "src": "/imgs/photos/turning-center-operator-2.webp",
         "alt": "A machinist starting a cycle on a CNC turning center at the Basant plant",
         "real": true
-      }
+      },
+      "caption": "Machinist at a CNC turning center, Basant plant, Jalandhar"
     },
     "roots": {
       "title": "Our Automotive Roots",
@@ -745,18 +762,13 @@
       },
       "caption": "Turning center tool turret, Basant plant",
       "referenceImage": {
-        "src": "/imgs/web/titanium-impeller.webp",
-        "width": 800,
-        "height": 600,
-        "srcSet": "/imgs/web/titanium-impeller-480.webp 480w, /imgs/web/titanium-impeller.webp 800w",
-        "alt": "A machined bladed impeller held in a CNC machining fixture",
-        "title": "STEP-NC impeller",
-        "author": "Loffredo",
-        "sourceUrl": "https://commons.wikimedia.org/wiki/File:STEP-NC_impeller.jpg",
-        "license": "CC BY-SA 4.0",
-        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+        "src": "/imgs/photos/impeller-5axis.webp",
+        "alt": "A bladed impeller clamped on a fixture inside a five-axis machining center at the Basant plant",
+        "width": 1200,
+        "height": 900,
+        "real": true
       },
-      "referenceCaption": "Bladed rotating component held in a machining fixture",
+      "referenceCaption": "Bladed rotating component held in a machining fixture, Basant plant",
       "video": {
         "src": "/video/cmm-impeller.mp4",
         "poster": "/video/cmm-impeller.webp"
@@ -764,6 +776,15 @@
       "videoCaption": "CMM inspection of an impeller, Basant plant"
     }
   ],
+  "industries-page": {
+    "hero": {
+      "image": {
+        "src": "/imgs/photos/cnc-line.webp",
+        "alt": "Line of CNC machining centers at the Basant plant",
+        "real": true
+      }
+    }
+  },
   "infrastructure": {
     "hero": {
       "title": [
@@ -774,7 +795,9 @@
       "footage": {
         "src": "/video/plant-n2e.mp4",
         "poster": "/video/plant-n2e.webp"
-      }
+      },
+      "footageLabel": "Drone footage of the Basant plant in Jalandhar",
+      "caption": "The Basant plant, Jalandhar"
     },
     "machines": {
       "label": "Installed Equipment",
@@ -909,26 +932,34 @@
         {
           "id": "clip-machining-center",
           "title": "Fixture turning inside a machining center",
-          "src": "/video/clip-machining-center.mp4",
-          "poster": "/video/clip-machining-center.webp"
+          "video": {
+            "src": "/video/clip-machining-center.mp4",
+            "poster": "/video/clip-machining-center.webp"
+          }
         },
         {
           "id": "clip-mazak",
           "title": "Mazak machining center",
-          "src": "/video/clip-mazak.mp4",
-          "poster": "/video/clip-mazak.webp"
+          "video": {
+            "src": "/video/clip-mazak.mp4",
+            "poster": "/video/clip-mazak.webp"
+          }
         },
         {
           "id": "clip-turning-turret",
           "title": "Turning center turret",
-          "src": "/video/clip-turning-turret.mp4",
-          "poster": "/video/clip-turning-turret.webp"
+          "video": {
+            "src": "/video/clip-turning-turret.mp4",
+            "poster": "/video/clip-turning-turret.webp"
+          }
         },
         {
           "id": "clip-haas-ec400",
           "title": "Haas EC-400 pallet pool",
-          "src": "/video/clip-haas-ec400.mp4",
-          "poster": "/video/clip-haas-ec400.webp"
+          "video": {
+            "src": "/video/clip-haas-ec400.mp4",
+            "poster": "/video/clip-haas-ec400.webp"
+          }
         }
       ]
     },
@@ -993,6 +1024,7 @@
         "alt": "Coordinate measuring machine in the inspection room at the Basant plant",
         "real": true
       },
+      "caption": "CMM inspection room, Basant plant",
       "cta": {
         "label": "Quality & Inspection",
         "href": "/quality"
@@ -1050,7 +1082,13 @@
         "Proof Is Only",
         "a Claim."
       ],
-      "lead": "Our quality philosophy is built around measurement, documentation, process control and traceability. The quality management system is certified to AS9100:D and ISO 9001:2015 by Intertek."
+      "lead": "Our quality philosophy is built around measurement, documentation, process control and traceability. The quality management system is certified to AS9100:D and ISO 9001:2015 by Intertek.",
+      "video": {
+        "src": "/video/hero-03.mp4",
+        "poster": "/video/hero-03.webp"
+      },
+      "videoLabel": "Footage of the CMM inspection room at the Basant plant",
+      "caption": "CMM inspection room, Basant plant"
     },
     "certifications": {
       "label": "Certifications",
@@ -1095,7 +1133,12 @@
           "name": "EEPC India Green Awards",
           "detail": "Engineering Manufacturing Excellence: Silver Award Winner, Small / Micro Enterprise Category"
         }
-      ]
+      ],
+      "awardImage": {
+        "src": "/imgs/photos/eepc-silver-award.webp",
+        "alt": "EEPC India Green Awards plaque recognizing Basant Autotech LLP as a silver award winner in the small and micro enterprise category",
+        "real": true
+      }
     },
     "documents": {
       "label": "Quality-document Matrix",
@@ -1193,6 +1236,7 @@
         "alt": "Coordinate measuring machine in the inspection room at the Basant plant",
         "real": true
       },
+      "imageCaption": "Bridge-type CMM, dedicated inspection room at the Basant plant",
       "footage": {
         "src": "/video/cmm-impeller.mp4",
         "poster": "/video/cmm-impeller.webp",
@@ -1211,19 +1255,14 @@
         "Scan data can be compared with CAD to study surface deviations, or used as the starting point for a CAD reconstruction. The inspection plan defines which features are checked by scanning and which require CMM measurement."
       ],
       "image": {
-        "src": "/imgs/web/industrial-3d-scanning.webp",
-        "width": 1024,
-        "height": 574,
-        "srcSet": "/imgs/web/industrial-3d-scanning-480.webp 480w, /imgs/web/industrial-3d-scanning-800.webp 800w, /imgs/web/industrial-3d-scanning.webp 1024w",
-        "alt": "An industrial 3D scanner beside a workstation displaying scanned cylindrical geometry",
-        "title": "Dell Precision laptop and Steinbichler 3D scanner",
-        "author": "Jakub Rychecký",
-        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dell_Precision_laptop_and_Steinbichler_3D_scanner.jpg",
-        "license": "CC BY 2.0",
-        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/"
+        "src": "/imgs/photos/hexagon-scanner.webp",
+        "alt": "A Basant engineer guiding a Hexagon Absolute Arm with a laser scanner over an impeller on a granite surface table",
+        "width": 564,
+        "height": 478,
+        "real": true
       },
       "model": "",
-      "caption": "Illustrative industrial scanning workflow. This reference image does not show Basant’s Hexagon scanner.",
+      "caption": "A Basant engineer scans an impeller with the Hexagon arm scanner.",
       "items": [
         "Surface capture and point-cloud data",
         "CAD comparison and deviation review",
@@ -1257,6 +1296,30 @@
         {
           "title": "Dispatch",
           "text": "The completed components are released with the documentation agreed for the order."
+        }
+      ],
+      "photos": [
+        {
+          "id": "mazak-operator",
+          "image": {
+            "src": "/imgs/photos/mazak-operator.webp",
+            "alt": "A machinist working at the control of a Mazak machining center at the Basant plant",
+            "width": 1600,
+            "height": 901,
+            "real": true
+          },
+          "caption": "Machinist at a Mazak machining center"
+        },
+        {
+          "id": "ams-machining-center",
+          "image": {
+            "src": "/imgs/photos/ams-machining-center.webp",
+            "alt": "AMS machining center with its door open and a fixture loaded, at the Basant plant",
+            "width": 1600,
+            "height": 901,
+            "real": true
+          },
+          "caption": "AMS machining center, fixture loaded"
         }
       ]
     },
@@ -1432,16 +1495,11 @@
         "id": "3d-scanning",
         "title": "3D scanning",
         "image": {
-          "src": "/imgs/web/industrial-3d-scanning.webp",
-          "width": 1024,
-          "height": 574,
-          "srcSet": "/imgs/web/industrial-3d-scanning-480.webp 480w, /imgs/web/industrial-3d-scanning-800.webp 800w, /imgs/web/industrial-3d-scanning.webp 1024w",
-          "alt": "An industrial 3D scanner beside a workstation displaying scanned cylindrical geometry",
-          "title": "Dell Precision laptop and Steinbichler 3D scanner",
-          "author": "Jakub Rychecký",
-          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dell_Precision_laptop_and_Steinbichler_3D_scanner.jpg",
-          "license": "CC BY 2.0",
-          "licenseUrl": "https://creativecommons.org/licenses/by/2.0/"
+          "src": "/imgs/photos/hexagon-scanner.webp",
+          "alt": "A Basant engineer guiding a Hexagon Absolute Arm with a laser scanner over an impeller on a granite surface table",
+          "width": 564,
+          "height": 478,
+          "real": true
         },
         "text": "Capture the geometry of a physical component with Hexagon scanning as the starting point for dimensional comparison or reverse engineering.",
         "input": "A physical component, the features to capture and the intended use of the scan.",
@@ -1451,17 +1509,11 @@
         "id": "cad",
         "title": "CAD modelling",
         "image": {
-          "src": "/imgs/web/cad-to-component.webp",
-          "width": 1254,
-          "height": 1618,
-          "srcSet": "/imgs/web/cad-to-component-480.webp 480w, /imgs/web/cad-to-component-800.webp 800w, /imgs/web/cad-to-component.webp 1254w",
-          "objectPosition": "50% 22%",
-          "alt": "A CAD model above the corresponding machined metal component",
-          "title": "CAD model and CNC machined part",
-          "author": "Mike1024",
-          "sourceUrl": "https://commons.wikimedia.org/wiki/File:CAD_model_and_CNC_machined_part.PNG",
-          "license": "Public domain",
-          "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+          "src": "/imgs/photos/cad-cam-user.webp",
+          "alt": "A Basant engineer at a workstation with a 3D model of a machined component on screen, in front of the reverse engineering room",
+          "width": 900,
+          "height": 675,
+          "real": true
         },
         "text": "Turn a design brief, drawing or measured geometry into a digital model that supports the next engineering step.",
         "input": "Your drawing, model, design brief or measured sample, including functional interfaces.",
@@ -1538,6 +1590,14 @@
     }
   },
   "media": {
+    "hero": {
+      "video": {
+        "src": "/video/hero-04.mp4",
+        "poster": "/video/hero-04.webp"
+      },
+      "videoLabel": "Footage of the front of the Basant plant in Jalandhar",
+      "caption": "The Basant plant, Jalandhar"
+    },
     "press": {
       "label": "News & Announcements",
       "title": [

@@ -163,6 +163,13 @@
    "fit": "contain",
    "deliverWidth": 640
   },
+  "home:quality.image": {
+   "mode": "natural",
+   "ratio": 1.778,
+   "minWidth": 710,
+   "fit": "contain",
+   "deliverWidth": 1500
+  },
   "about:hero.image": {
    "mode": "frame",
    "ratio": 2,
@@ -341,6 +348,13 @@
    "maxDuration": 47,
    "defaultSeconds": 23.1
   },
+  "industries-page:hero.image": {
+   "mode": "frame",
+   "ratio": 1.6,
+   "minWidth": 1290,
+   "fit": "cover",
+   "deliverWidth": 2400
+  },
   "infrastructure:hero.footage": {
    "mode": "variable",
    "ratio": 1.778,
@@ -396,6 +410,42 @@
    "fit": "cover",
    "deliverWidth": 900
   },
+  "infrastructure:floor.clips[0].video": {
+   "mode": "frame",
+   "ratio": 1,
+   "minWidth": 350,
+   "fit": "cover",
+   "deliverWidth": 700,
+   "maxDuration": 20,
+   "defaultSeconds": 10
+  },
+  "infrastructure:floor.clips[1].video": {
+   "mode": "frame",
+   "ratio": 1,
+   "minWidth": 350,
+   "fit": "cover",
+   "deliverWidth": 700,
+   "maxDuration": 20,
+   "defaultSeconds": 10
+  },
+  "infrastructure:floor.clips[2].video": {
+   "mode": "frame",
+   "ratio": 1,
+   "minWidth": 350,
+   "fit": "cover",
+   "deliverWidth": 700,
+   "maxDuration": 20,
+   "defaultSeconds": 4
+  },
+  "infrastructure:floor.clips[3].video": {
+   "mode": "frame",
+   "ratio": 1,
+   "minWidth": 350,
+   "fit": "cover",
+   "deliverWidth": 700,
+   "maxDuration": 20,
+   "defaultSeconds": 4.7
+  },
   "infrastructure:metrology.image": {
    "mode": "natural",
    "ratio": 1.778,
@@ -424,6 +474,22 @@
    "fit": "cover",
    "deliverWidth": 900
   },
+  "quality:hero.video": {
+   "mode": "frame",
+   "ratio": 1.778,
+   "minWidth": 1290,
+   "fit": "cover",
+   "deliverWidth": 2400,
+   "maxDuration": 20,
+   "defaultSeconds": 8
+  },
+  "quality:certifications.awardImage": {
+   "mode": "frame",
+   "ratio": 0.75,
+   "minWidth": 160,
+   "fit": "cover",
+   "deliverWidth": 640
+  },
   "quality:cmm.image": {
    "mode": "natural",
    "ratio": 1.778,
@@ -444,6 +510,28 @@
    "mode": "frame",
    "ratio": 1.333,
    "minWidth": 620,
+   "fit": "cover",
+   "deliverWidth": 1300
+  },
+  "quality:traceability.photos[0].image": {
+   "mode": "variable",
+   "ratio": 1.776,
+   "visible": [
+    0.56,
+    1
+   ],
+   "minWidth": 630,
+   "fit": "cover",
+   "deliverWidth": 1300
+  },
+  "quality:traceability.photos[1].image": {
+   "mode": "variable",
+   "ratio": 1.776,
+   "visible": [
+    0.56,
+    1
+   ],
+   "minWidth": 630,
    "fit": "cover",
    "deliverWidth": 1300
   },
@@ -544,6 +632,15 @@
    "minWidth": 590,
    "fit": "contain",
    "deliverWidth": 1200
+  },
+  "media:hero.video": {
+   "mode": "frame",
+   "ratio": 1.778,
+   "minWidth": 1290,
+   "fit": "cover",
+   "deliverWidth": 2400,
+   "maxDuration": 20,
+   "defaultSeconds": 9
   },
   "media:press.leadImage": {
    "mode": "variable",

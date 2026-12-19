@@ -33,12 +33,13 @@ website shows nothing (or its existing fallback) until it is filled.
 | Needed | Concept films (engine, turbine) | Media Room: **Concept films** | Empty: section hidden |
 | Also | Basant TV clips | Media Room: Basant TV (title and clip for each of the five) | Five plant clips |
 | Also | Photo behind the quote band above the footer | Site and contact details: Quote invitation photo | Machine shop photo |
+| Also | Hero films and the photos and clips that were still fixed in the page (audit of `public/`) | Quality: Hero film, Award plaque photo, Traceability photos. Media Room: Hero film. Infrastructure: Shop-floor clips (also shown in the Media Room). Home: Quality band photo. Industries page header: Header photo. Captions and screen-reader descriptions beside these on About, Infrastructure, Quality, Media Room and Home | The current films and photos, with the wording the pages had. See `public-assets-coverage.md` |
 
 ## Not in the CMS yet
 
 - **Job posts** live in the website's own admin (they are stored with the enquiries). The CMS holds the internship flyer
   and form links only.
-- **Capabilities and technical-guide pages**, the legal pages, the menu and the footer link lists, and the enquiry form
+- **Capabilities and technical-guide pages** (their photos, films and captions too: see `public-assets-coverage.md`), the legal pages, the menu and the footer link lists, and the enquiry form
   wording are code, not CMS content.
 - **Machine list longer than three**: see 3b.
 - **Founder portraits** are never seeded with a stand-in photo; the founder card shows no portrait until a real one is added.
