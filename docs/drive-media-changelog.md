@@ -75,3 +75,14 @@ Still missing from the checklist (nothing in the folder covers it): installed ma
 ### Result of the layout comparison
 
 928 picture boxes on 22 pages at 1440, 1024, 768 and 390 px, before and after: no picture moved and no page height changed, with one intended exception. The About page gets taller (by the height of one founder portrait) because A. K. Jain's card now shows his photo. Two first-draft captions were wrapping onto an extra line (Industries and Reverse engineering at phone width) and were shortened, which removed those differences. A console and broken-image check of 10 pages at 1440 and 390 px was clean.
+
+## 7. What was actually seeded on the live CMS (19 December 2026)
+
+- Uploaded to the file library (original stock files, unchanged): `previous-default-stock-3d-scanner` (used on Quality, Services and the Reverse engineering page), `previous-default-stock-cad-model` (Services and the CAD/CAM page), `previous-default-stock-impeller` (Industries, Energy). The alt text of each names the photographer, licence and source.
+- History entries (version 1 on each page, with a note that says what it was, why it was replaced and how to restore it), each followed by a reset to the website default (version 2), so the pages carry no draft:
+  - `quality`: Hexagon scanning section, stock scanner picture with a credit caption.
+  - `services`: CAD modelling card, stock CAD picture (public domain, no credit needed).
+  - `industries`: Energy reference photo, stock impeller with a credit caption.
+- Tested: restored `quality` version 1 (the stock scanner and credit caption came back as a draft), then reset it. No release was published at any point.
+- Caption fields have length limits that protect the layout (98 characters on the Quality scanner caption), so the credit captions are short: "Stock image, not Basant's own. Photo: <author>, <licence>, via Wikimedia Commons." The full title and source link are in the library asset's alt text and here.
+- Not seeded as a restorable entry: the Services "3D scanning" card (its stock picture is CC BY 2.0 and a card has no caption field to carry the credit). The picture is in the library only.
