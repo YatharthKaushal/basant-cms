@@ -1,7 +1,7 @@
 // The generic editor: renders any entry from the schema the server sends. Values are edited in place; the editor never
 // guesses a field's kind. Paths ("social.0.href") are identical to the paths the server uses for its errors.
 import { adjustMedia } from './crop.js';
-import { check, maxCrop, normalizeCrop, normalizeTrim, slotMaxSeconds, slotRange, slotRatio } from './media-spec.js';
+import { check, maxCrop, normalizeCrop, normalizeTrim, sizeMessage, slotMaxSeconds, slotRange, slotRatio } from './media-spec.js';
 import { readSize, uploadFile } from './upload.js';
 import { bytes, h } from './ui.js';
 
@@ -204,7 +204,8 @@ export function createEditor({ schema, defaults, value, sections, assetRefs, web
     async function upload(file) {
       showError('');
       if (!file.type.startsWith(`${node.kind}/`)) { showError(`This spot needs ${isVideo ? 'a video (MP4, WebM or MOV)' : 'a picture (JPG, PNG, WebP or AVIF)'}.`); return; }
-      if (file.size > (isVideo ? 100 : 10) * 1024 * 1024) { showError(`That file is ${bytes(file.size)}. ${isVideo ? 'Videos' : 'Pictures'} can be up to ${isVideo ? '100' : '10'} MB.`); return; }
+      const tooBig = sizeMessage(node.kind, file.size);
+      if (tooBig) { showError(tooBig); return; }
       let info;
       try { info = await readSize(file); } catch (e) { showError(e.message); return; }
       const fit = check(node, info, null);

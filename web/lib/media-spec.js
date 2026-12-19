@@ -24,6 +24,17 @@ export const slotRange = (node) => node.frame?.ratioRange ?? null;
 export const slotMinWidth = (node) => node.frame?.minWidth ?? 0;
 export const slotMaxSeconds = (node) => (node.kind === 'video' ? node.frame?.maxDuration ?? 60 : null);
 
+/** The biggest file the site takes, in MB: a heavier picture or film slows the website down. */
+export const MAX_MB = { image: 10, video: 100 };
+/** The words shown when a file is too big (empty when it is fine). Same text in the editor and from the server. */
+export function sizeMessage(kind, bytes) {
+  const max = MAX_MB[kind === 'video' ? 'video' : 'image'];
+  if (!(bytes > max * 1024 * 1024)) return '';
+  const mb = bytes / 1024 / 1024;
+  const noun = kind === 'video' ? 'film' : 'picture';
+  return `This ${noun} is ${mb < 10 ? mb.toFixed(1) : Math.round(mb)} MB. ${noun === 'film' ? 'Films' : 'Pictures'} larger than ${max} MB slow the website down, so they are not accepted. Compress or resize it and try again.`;
+}
+
 /** The biggest centred crop of a source of the given size at `ratio`. */
 export function maxCrop(width, height, ratio) {
   let w = width; let h = width / ratio;

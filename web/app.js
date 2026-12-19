@@ -573,8 +573,14 @@ async function downloadMany(items) {
 }
 /** Delete several files. A file that is still on a page is kept and reported, the rest are deleted. */
 async function deleteMany(items, { after, busyButton }) {
+  // look first: a file in use is never offered for deletion
+  const checked = await Promise.all(items.map(async (a) => { const r = await get(`/assets/${a.id}/usages`); return { a, usages: r.ok ? blockingPlaces(r.data) : [] }; }));
+  const blocked = checked.filter((c) => c.usages.length);
+  items = checked.filter((c) => !c.usages.length).map((c) => c.a);
+  if (!items.length) { showInUse(blocked); return; }
   const list = h('ul', { class: 'bulk__list' }, items.slice(0, 8).map((a) => h('li', null, a.publicId.split('/').pop())), items.length > 8 ? h('li', null, `and ${items.length - 8} more`) : null);
-  const ok = await confirmBox(`Delete ${items.length} file${items.length === 1 ? '' : 's'}?`, 'They are removed from the library and from file storage. This cannot be undone. A file that is still used on a page is kept and listed afterwards.', { confirm: `Delete ${items.length}`, danger: true, extra: list });
+  const keptNote = blocked.length ? h('div', { class: 'note note--warn' }, h('strong', null, `${blocked.length} selected file${blocked.length === 1 ? ' is' : 's are'} in use and will be kept:`), h('ul', { class: 'bulk__list' }, blocked.map(({ a, usages }) => h('li', null, `${a.publicId.split('/').pop()}: replace it in ${[...new Set(usages.map((u) => `${u.title}${u.field ? ` (${u.field})` : ''}`))].join('; ')}`)))) : null;
+  const ok = await confirmBox(`Delete ${items.length} file${items.length === 1 ? '' : 's'}?`, 'They are removed from the library and from file storage. This cannot be undone.', { confirm: `Delete ${items.length}`, danger: true, extra: h('div', null, list, keptNote) });
   if (!ok) return;
   const gone = []; const kept = []; const failed = [];
   await busy(busyButton, async () => {
@@ -589,7 +595,7 @@ async function deleteMany(items, { after, busyButton }) {
   if (gone.length) toast(`${gone.length} file${gone.length === 1 ? '' : 's'} deleted.`);
   if (kept.length || failed.length) {
     modal('Some files were not deleted', h('div', { class: 'fields' },
-      kept.length ? h('div', null, h('p', null, h('strong', null, 'Still in use, so kept:')), h('ul', null, kept.map(({ a, usages }) => h('li', null, `${a.publicId.split('/').pop()}: ${usages.map((u) => u.where).join(', ') || 'in use'}`)))) : null,
+      kept.length ? h('div', null, h('p', null, h('strong', null, 'Still in use, so kept:')), h('ul', null, kept.map(({ a, usages }) => h('li', null, `${a.publicId.split('/').pop()}: ${usages.map((u) => `${u.title}${u.field ? ` (${u.field})` : ''}`).join('; ') || 'in use'}`)))) : null,
       failed.length ? h('div', null, h('p', null, h('strong', null, 'Could not be deleted:')), h('ul', null, failed.map(({ a, message }) => h('li', null, `${a.publicId.split('/').pop()}: ${message}`)))) : null));
   }
   after(gone);
@@ -601,11 +607,33 @@ async function editAlt(a, done) {
   const dlg = modal('Describe this file', h('div', { class: 'fields' }, h('p', { class: 'hint' }, 'A short sentence for people who cannot see the picture. It becomes the alt text on the website.'), input, err, h('div', { class: 'row' }, save)));
   save.onclick = async () => { err.hidden = true; const r = await busy(save, () => patch(`/assets/${a.id}`, { alt: input.value })); if (r.ok) { dlg.close(); toast('Description saved.'); done(); } else { err.hidden = false; err.textContent = r.error.fields?.alt || describe(r.error, r.requestId); } };
 }
+/** The places that block deleting a file: chosen on a page, or live on the site. */
+const blockingPlaces = (usages) => usages.filter((u) => u.kind === 'draft' || u.kind === 'published');
+/** "Cannot delete while in use": every page and field to replace it in, each with a link to that page. */
+function showInUse(items) {
+  const body = h('div', { class: 'fields' }, h('p', null, items.length === 1 ? 'This file cannot be deleted while it is in use. Replace it in these places first, publish, then delete it:' : `These ${items.length} files cannot be deleted while they are in use. Replace each in the places listed, publish, then delete them:`));
+  const dlg = modal('This file is in use', body, { wide: true });
+  for (const { a, usages } of items) {
+    const byKey = new Map();
+    for (const u of usages) { const list = byKey.get(u.key ?? u.title) ?? []; list.push(u); byKey.set(u.key ?? u.title, list); }
+    body.append(h('div', { class: 'chg' }, h('div', { class: 'chg__path' }, a.publicId.split('/').pop()),
+      ...[...byKey.values()].map((list) => h('div', { class: 'usage__page' },
+        h('div', { class: 'row row--between' }, h('strong', null, list[0].title), list[0].key ? openLink(list[0].key, dlg) : null),
+        h('ul', { class: 'usage__list' }, list.map((u) => h('li', null, h('span', { class: `pill${u.kind === 'published' ? ' pill--ok' : ' pill--y'}` }, u.kind === 'published' ? 'Live' : 'Chosen'), ' ', u.field || 'The whole page')))))));
+  }
+}
 async function removeAsset(a, done) {
-  if (!(await confirmBox('Delete this file?', `${a.publicId.split('/').pop()} will be removed from the library and from file storage. This cannot be undone.`, { confirm: 'Delete', danger: true }))) return;
+  const name = a.publicId.split('/').pop();
+  const found = await get(`/assets/${a.id}/usages`);
+  const usages = found.ok ? found.data : [];
+  if (blockingPlaces(usages).length) { showInUse([{ a, usages: blockingPlaces(usages) }]); return; }
+  const notes = [];
+  if (usages.some((u) => u.kind === 'history')) notes.push('It is also kept in page history, so those history entries can no longer bring the picture back.');
+  if (usages.some((u) => u.kind === 'default')) notes.push('The website keeps showing its own built-in copy where it uses this picture; only the library copy goes.');
+  if (!(await confirmBox('Delete this file?', `${name} will be removed from the library and from file storage. This cannot be undone.`, { confirm: 'Delete', danger: true, extra: notes.length ? h('p', { class: 'hint' }, notes.join(' ')) : null }))) return;
   const r = await del(`/assets/${a.id}`);
   if (r.ok) { toast('File deleted.'); done(); return; }
-  if (r.error.code === 'ASSET_IN_USE') { modal('This file is still in use', h('div', { class: 'fields' }, h('p', null, r.error.message), h('ul', null, (r.error.details?.usages || []).map((u) => h('li', null, `${u.where} (${u.kind})`))))); return; }
+  if (r.error.code === 'ASSET_IN_USE') { showInUse([{ a, usages: r.error.details?.usages || [] }]); return; }
   toast(describe(r.error, r.requestId), 'error');
 }
 

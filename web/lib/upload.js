@@ -1,6 +1,7 @@
 // Sending a file to file storage: signed by the CMS, uploaded straight from the browser, then registered in the library.
 // Also reads a file's real size before anything is sent, so a picture that cannot fit a slot is refused up front.
 import { describe, post } from './api.js';
+import { sizeMessage } from './media-spec.js';
 
 export const ACCEPT = 'image/jpeg,image/png,image/webp,image/avif,video/mp4,video/webm,video/quicktime';
 export const kindOf = (file) => (file.type.startsWith('video/') ? 'video' : 'image');
@@ -26,6 +27,8 @@ export function readSize(file, url = URL.createObjectURL(file)) {
 export async function uploadFile(file, onStatus = () => {}) {
   const resourceType = kindOf(file);
   onStatus('Checking…', 0);
+  const tooBig = sizeMessage(resourceType, file.size);
+  if (tooBig) return { ok: false, message: tooBig };
   const sign = await post('/assets/sign', { resourceType, filename: file.name, bytes: file.size, mime: file.type });
   if (!sign.ok) return { ok: false, message: describe(sign.error, sign.requestId) };
   const form = new FormData();
