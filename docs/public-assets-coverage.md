@@ -62,6 +62,23 @@ Already editable and left as they were: footer thumbnails (alt and card text), m
 Contact photo captions, Careers hero and culture captions, Industries film and photo captions, Basant TV clip titles, concept film titles, service titles.
 Pictures that are purely decorative carry `alt=""` on purpose (the Home destination cards, the quote band above the footer, the guide cards); they need no text.
 
+## Update, 19 December 2026: Capabilities pages are now editable (photos and films)
+
+The largest gap above (the Capabilities hub and the five capability pages) is closed for pictures, films and photo captions. New entry **Capabilities photos and films** (`capabilities`, group Pages), 24 slots, each with a frame measured from the built site:
+
+| What | Path | Frame |
+|---|---|---|
+| Capabilities page film beside the headline, and its screen-reader description | `hub.hero.video`, `hub.hero.videoLabel` | 16:9 box, films up to 20 s |
+| The two "Inside the plant" films and their titles | `hub.films[].video`, `.title` | 16:9 box |
+| The six workflow step pictures (Scan, CAD, CAM, Machining, CMM, FAI) | `steps.<id>.image` | each cropped to its own default shape (they differ), so each is its own slot, not a list |
+| The five capability card photos | `cards[].image` | 8:5 box |
+| The header photo of each capability page | `pages[].hero` | 8:5 box |
+| The photo beside each page's introduction, and its caption | `overview.<page>.image`, `.caption` | 4:3 on four pages, 16:9 (natural) on 5-axis machining |
+
+Not editable here, on purpose: the wording of these pages (text, FAQs, tables). It is long, structured copy that lives in `src/data/capabilities.ts`; say if Basant wants it in the CMS too.
+Checks: with an empty snapshot the prerendered HTML of all 23 pages and the 404 page is byte-identical to the build before this change (only bundle file names differ). With every slot holding a marker picture all 24 slots are found on their pages. All 24 new frames were added to `defaults/slot-frames.json` and no existing frame changed.
+Restoring the stock pictures that Basant's own photos replaced on these pages (Hexagon scanner, CAD/CAM, height gauge) is now possible through this entry's history, once someone saves them there; see `drive-media-changelog.md`.
+
 ## Left out (with the reason)
 
 - **Capabilities hub, the five capability pages and the Home "How the work runs" steps** (about 30 placements: photos of the machines, the CMM room and the operators; stock process references;

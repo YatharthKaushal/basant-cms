@@ -619,6 +619,204 @@
    "fit": "cover",
    "deliverWidth": 1500
   },
+  "capabilities:hub.hero.video": {
+   "mode": "frame",
+   "ratio": 1.778,
+   "minWidth": 1290,
+   "fit": "cover",
+   "deliverWidth": 2400,
+   "maxDuration": 20,
+   "defaultSeconds": 8
+  },
+  "capabilities:hub.films[0].video": {
+   "mode": "frame",
+   "ratio": 1.778,
+   "minWidth": 630,
+   "fit": "cover",
+   "deliverWidth": 1300,
+   "maxDuration": 20,
+   "defaultSeconds": 8
+  },
+  "capabilities:hub.films[1].video": {
+   "mode": "frame",
+   "ratio": 1.778,
+   "minWidth": 630,
+   "fit": "cover",
+   "deliverWidth": 1300,
+   "maxDuration": 20,
+   "defaultSeconds": 8
+  },
+  "capabilities:steps.scan.image": {
+   "mode": "variable",
+   "ratio": 1.784,
+   "visible": [
+    0.75,
+    1
+   ],
+   "minWidth": 430,
+   "fit": "cover",
+   "deliverWidth": 900
+  },
+  "capabilities:steps.cad.image": {
+   "mode": "variable",
+   "ratio": 0.775,
+   "visible": [
+    1,
+    0.48
+   ],
+   "minWidth": 430,
+   "fit": "cover",
+   "deliverWidth": 900
+  },
+  "capabilities:steps.cam.image": {
+   "mode": "variable",
+   "ratio": 1.776,
+   "visible": [
+    0.75,
+    1
+   ],
+   "minWidth": 430,
+   "fit": "cover",
+   "deliverWidth": 900
+  },
+  "capabilities:steps.machining.image": {
+   "mode": "variable",
+   "ratio": 0.563,
+   "visible": [
+    1,
+    0.35
+   ],
+   "minWidth": 430,
+   "fit": "cover",
+   "deliverWidth": 900
+  },
+  "capabilities:steps.cmm.image": {
+   "mode": "variable",
+   "ratio": 1.778,
+   "visible": [
+    0.75,
+    1
+   ],
+   "minWidth": 430,
+   "fit": "cover",
+   "deliverWidth": 900
+  },
+  "capabilities:steps.fai.image": {
+   "mode": "variable",
+   "ratio": 0.75,
+   "visible": [
+    1,
+    0.47
+   ],
+   "minWidth": 430,
+   "fit": "cover",
+   "deliverWidth": 900
+  },
+  "capabilities:cards[0].image": {
+   "mode": "frame",
+   "ratio": 1.6,
+   "minWidth": 460,
+   "fit": "cover",
+   "deliverWidth": 1000
+  },
+  "capabilities:cards[1].image": {
+   "mode": "frame",
+   "ratio": 1.6,
+   "minWidth": 460,
+   "fit": "cover",
+   "deliverWidth": 1000
+  },
+  "capabilities:cards[2].image": {
+   "mode": "frame",
+   "ratio": 1.6,
+   "minWidth": 460,
+   "fit": "cover",
+   "deliverWidth": 1000
+  },
+  "capabilities:cards[3].image": {
+   "mode": "frame",
+   "ratio": 1.6,
+   "minWidth": 460,
+   "fit": "cover",
+   "deliverWidth": 1000
+  },
+  "capabilities:cards[4].image": {
+   "mode": "frame",
+   "ratio": 1.6,
+   "minWidth": 460,
+   "fit": "cover",
+   "deliverWidth": 1000
+  },
+  "capabilities:pages[0].hero": {
+   "mode": "frame",
+   "ratio": 1.6,
+   "minWidth": 1290,
+   "fit": "cover",
+   "deliverWidth": 2400
+  },
+  "capabilities:pages[1].hero": {
+   "mode": "frame",
+   "ratio": 1.6,
+   "minWidth": 1290,
+   "fit": "cover",
+   "deliverWidth": 2400
+  },
+  "capabilities:pages[2].hero": {
+   "mode": "frame",
+   "ratio": 1.6,
+   "minWidth": 1290,
+   "fit": "cover",
+   "deliverWidth": 2400
+  },
+  "capabilities:pages[3].hero": {
+   "mode": "frame",
+   "ratio": 1.6,
+   "minWidth": 1290,
+   "fit": "cover",
+   "deliverWidth": 2400
+  },
+  "capabilities:pages[4].hero": {
+   "mode": "frame",
+   "ratio": 1.6,
+   "minWidth": 1290,
+   "fit": "cover",
+   "deliverWidth": 2400
+  },
+  "capabilities:overview.fiveAxis.image": {
+   "mode": "natural",
+   "ratio": 1.776,
+   "minWidth": 710,
+   "fit": "contain",
+   "deliverWidth": 1500
+  },
+  "capabilities:overview.reverse.image": {
+   "mode": "frame",
+   "ratio": 1.333,
+   "minWidth": 710,
+   "fit": "cover",
+   "deliverWidth": 1500
+  },
+  "capabilities:overview.cmm.image": {
+   "mode": "frame",
+   "ratio": 1.333,
+   "minWidth": 710,
+   "fit": "cover",
+   "deliverWidth": 1500
+  },
+  "capabilities:overview.cadCam.image": {
+   "mode": "frame",
+   "ratio": 1.333,
+   "minWidth": 710,
+   "fit": "cover",
+   "deliverWidth": 1500
+  },
+  "capabilities:overview.prototyping.image": {
+   "mode": "frame",
+   "ratio": 1.333,
+   "minWidth": 710,
+   "fit": "cover",
+   "deliverWidth": 1500
+  },
   "contact:photo.image": {
    "mode": "natural",
    "ratio": 1.556,

@@ -768,7 +768,7 @@
         "height": 900,
         "real": true
       },
-      "referenceCaption": "Bladed rotating component held in a machining fixture, Basant plant",
+      "referenceCaption": "Bladed rotating component held in a machining fixture",
       "video": {
         "src": "/video/cmm-impeller.mp4",
         "poster": "/video/cmm-impeller.webp"
@@ -1558,6 +1558,271 @@
         "output": "A prototype made by the agreed route; functional requirements may call for a machined part."
       }
     ]
+  },
+  "capabilities": {
+    "hub": {
+      "hero": {
+        "video": {
+          "src": "/video/hero-01.mp4",
+          "poster": "/video/hero-01.webp"
+        },
+        "videoLabel": "Actual footage of the machining hall at the Basant plant"
+      },
+      "films": [
+        {
+          "id": "hero-01",
+          "title": "Machining hall",
+          "video": {
+            "src": "/video/hero-01.mp4",
+            "poster": "/video/hero-01.webp"
+          }
+        },
+        {
+          "id": "hero-03",
+          "title": "CMM inspection room",
+          "video": {
+            "src": "/video/hero-03.mp4",
+            "poster": "/video/hero-03.webp"
+          }
+        }
+      ]
+    },
+    "steps": {
+      "scan": {
+        "image": {
+          "src": "/imgs/web/industrial-3d-scanning.webp",
+          "width": 1024,
+          "height": 574,
+          "srcSet": "/imgs/web/industrial-3d-scanning-480.webp 480w, /imgs/web/industrial-3d-scanning-800.webp 800w, /imgs/web/industrial-3d-scanning.webp 1024w",
+          "alt": "An industrial 3D scanner beside a workstation displaying scanned cylindrical geometry",
+          "title": "Dell Precision laptop and Steinbichler 3D scanner",
+          "author": "Jakub Rychecký",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dell_Precision_laptop_and_Steinbichler_3D_scanner.jpg",
+          "license": "CC BY 2.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/2.0/"
+        }
+      },
+      "cad": {
+        "image": {
+          "src": "/imgs/web/cad-to-component.webp",
+          "width": 1254,
+          "height": 1618,
+          "srcSet": "/imgs/web/cad-to-component-480.webp 480w, /imgs/web/cad-to-component-800.webp 800w, /imgs/web/cad-to-component.webp 1254w",
+          "objectPosition": "50% 22%",
+          "alt": "A CAD model above the corresponding machined metal component",
+          "title": "CAD model and CNC machined part",
+          "author": "Mike1024",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:CAD_model_and_CNC_machined_part.PNG",
+          "license": "Public domain",
+          "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+        }
+      },
+      "cam": {
+        "image": {
+          "src": "/imgs/photos/mazak-operator-panel.webp",
+          "alt": "A machinist at the Mazak control panel with the machine door open, at the Basant plant",
+          "width": 1600,
+          "height": 901,
+          "real": true
+        }
+      },
+      "machining": {
+        "image": {
+          "src": "/imgs/photos/machining-center-fixture.webp",
+          "alt": "Workpieces clamped on a fixture inside a machining center at the Basant plant",
+          "width": 901,
+          "height": 1600,
+          "real": true,
+          "objectPosition": "50% 45%"
+        }
+      },
+      "cmm": {
+        "image": {
+          "src": "/imgs/photos/cmm-room.webp",
+          "alt": "Coordinate measuring machine in the inspection room at the Basant plant",
+          "width": 1600,
+          "height": 901,
+          "real": true
+        }
+      },
+      "fai": {
+        "image": {
+          "src": "/imgs/photos/cmm-training.webp",
+          "alt": "A group attending a training session at a coordinate measuring machine workstation, supplied by Basant",
+          "width": 1200,
+          "height": 1600,
+          "real": true,
+          "objectPosition": "50% 30%"
+        }
+      }
+    },
+    "cards": [
+      {
+        "id": "5-axis-machining",
+        "image": {
+          "src": "/imgs/photos/mazak-variaxis-c600.webp",
+          "alt": "Mazak VARIAXIS C-600 5-axis machining center with its pallet changer at the Basant plant",
+          "width": 1600,
+          "height": 901,
+          "real": true
+        }
+      },
+      {
+        "id": "reverse-engineering-3d-scanning",
+        "image": {
+          "src": "/imgs/photos/hexagon-scanner.webp",
+          "alt": "A Basant engineer guiding a Hexagon Absolute Arm with a laser scanner over an impeller on a granite surface table",
+          "width": 564,
+          "height": 478,
+          "real": true
+        }
+      },
+      {
+        "id": "cmm-precision-metrology",
+        "image": {
+          "src": "/imgs/photos/cmm-room.webp",
+          "alt": "Coordinate measuring machine in the inspection room at the Basant plant",
+          "width": 1600,
+          "height": 901,
+          "real": true
+        }
+      },
+      {
+        "id": "cad-cam-engineering",
+        "image": {
+          "src": "/imgs/photos/mazak-operator-panel.webp",
+          "alt": "A machinist at the Mazak control panel with the machine door open, at the Basant plant",
+          "width": 1600,
+          "height": 901,
+          "real": true
+        }
+      },
+      {
+        "id": "3d-printing-prototyping",
+        "image": {
+          "src": "/imgs/web/prototype-printing.webp",
+          "width": 1280,
+          "height": 854,
+          "srcSet": "/imgs/web/prototype-printing-480.webp 480w, /imgs/web/prototype-printing-800.webp 800w, /imgs/web/prototype-printing.webp 1280w",
+          "alt": "A filament 3D printer building a small plastic prototype layer by layer",
+          "title": "Close-Up of 3D Printer in Action",
+          "author": "Jakub Zerdzicki",
+          "sourceUrl": "https://www.pexels.com/photo/close-up-of-3d-printer-in-action-33977799/",
+          "license": "Pexels License",
+          "licenseUrl": "https://www.pexels.com/license/"
+        }
+      }
+    ],
+    "pages": [
+      {
+        "id": "5-axis-machining",
+        "hero": {
+          "src": "/imgs/photos/mazak-variaxis-c600.webp",
+          "alt": "Mazak VARIAXIS C-600 5-axis machining center with its pallet changer at the Basant plant",
+          "width": 1600,
+          "height": 901,
+          "real": true,
+          "objectPosition": "50% 22%"
+        }
+      },
+      {
+        "id": "reverse-engineering-3d-scanning",
+        "hero": {
+          "src": "/imgs/photos/cmm-room.webp",
+          "alt": "Coordinate measuring machine in the inspection room at the Basant plant",
+          "width": 1600,
+          "height": 901,
+          "real": true
+        }
+      },
+      {
+        "id": "cmm-precision-metrology",
+        "hero": {
+          "src": "/imgs/photos/cmm-room.webp",
+          "alt": "Coordinate measuring machine in the inspection room at the Basant plant",
+          "width": 1600,
+          "height": 901,
+          "real": true
+        }
+      },
+      {
+        "id": "cad-cam-engineering",
+        "hero": {
+          "src": "/imgs/photos/ams-machining-center.webp",
+          "alt": "AMS machining center with its door open and a fixture loaded, at the Basant plant",
+          "width": 1600,
+          "height": 901,
+          "real": true
+        }
+      },
+      {
+        "id": "3d-printing-prototyping",
+        "hero": {
+          "src": "/imgs/photos/shop-floor.webp",
+          "alt": "Shop floor at the Basant plant",
+          "width": 1600,
+          "height": 901,
+          "real": true
+        }
+      }
+    ],
+    "overview": {
+      "fiveAxis": {
+        "image": {
+          "src": "/imgs/photos/mazak-operator.webp",
+          "alt": "A machinist working at the control of a Mazak machining center at the Basant plant",
+          "width": 1600,
+          "height": 901,
+          "real": true
+        },
+        "caption": "Machinist at a Mazak machining center, Basant plant"
+      },
+      "reverse": {
+        "image": {
+          "src": "/imgs/photos/hexagon-scanner.webp",
+          "alt": "A Basant engineer guiding a Hexagon Absolute Arm with a laser scanner over an impeller on a granite surface table",
+          "width": 564,
+          "height": 478,
+          "real": true
+        },
+        "caption": "Hexagon arm scanner at work on an impeller."
+      },
+      "cmm": {
+        "image": {
+          "src": "/imgs/photos/height-gauge-inspection.webp",
+          "alt": "A Basant inspector measuring a machined housing with a height gauge on a granite surface plate",
+          "width": 1184,
+          "height": 888,
+          "real": true
+        },
+        "caption": "A Basant inspector measuring a machined housing with a height gauge on a granite surface plate."
+      },
+      "cadCam": {
+        "image": {
+          "src": "/imgs/photos/cad-cam-user.webp",
+          "alt": "A Basant engineer at a workstation with a 3D model of a machined component on screen, in front of the reverse engineering room",
+          "width": 900,
+          "height": 675,
+          "real": true
+        },
+        "caption": "A Basant engineer at the CAD/CAM workstation, with a 3D model of a component on screen."
+      },
+      "prototyping": {
+        "image": {
+          "src": "/imgs/web/prototype-printing.webp",
+          "width": 1280,
+          "height": 854,
+          "srcSet": "/imgs/web/prototype-printing-480.webp 480w, /imgs/web/prototype-printing-800.webp 800w, /imgs/web/prototype-printing.webp 1280w",
+          "alt": "A filament 3D printer building a small plastic prototype layer by layer",
+          "title": "Close-Up of 3D Printer in Action",
+          "author": "Jakub Zerdzicki",
+          "sourceUrl": "https://www.pexels.com/photo/close-up-of-3d-printer-in-action-33977799/",
+          "license": "Pexels License",
+          "licenseUrl": "https://www.pexels.com/license/"
+        },
+        "caption": "Layer-by-layer printing for prototype development and form checks."
+      }
+    }
   },
   "contact": {
     "hero": {
