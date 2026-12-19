@@ -111,7 +111,7 @@ function shell(content, active) {
   const nav = h('nav', { class: 'nav', id: 'nav', 'aria-label': 'Sections' },
     h('p', { class: 'nav__who' }, 'Signed in as ', h('strong', null, S.user.username)),
     link('/', 'Overview', { 'aria-current': active === '/' ? 'page' : null }),
-    Object.entries(groups).map(([group, entries]) => [h('h2', null, group), entries.map((e) => link(`/e/${e.key}`, [e.title, e.unpublished ? h('span', { class: 'dot', title: 'Has unpublished changes' }) : null], { 'aria-current': active === `/e/${e.key}` ? 'page' : null }))]),
+    Object.entries(groups).map(([group, entries]) => [h('h2', null, group), entries.map((e) => link(`/e/${e.key}`, [e.title, e.unpublished ? h('span', { class: 'dot', title: 'Not on the website yet. Open the page and choose What changed to see what is different.' }) : null], { 'aria-current': active === `/e/${e.key}` ? 'page' : null }))]),
     h('h2', null, 'Library'), link('/assets', 'Files', { 'aria-current': active === '/assets' ? 'page' : null }),
     h('h2', null, 'Website'), link('/releases', 'Publishing history', { 'aria-current': active === '/releases' ? 'page' : null }));
   const pending = S.entries.filter((e) => e.unpublished).length;
@@ -251,6 +251,7 @@ async function editor(key) {
   } }, 'Reset the whole page to defaults');
 
   const exportBtn = h('button', { class: 'btn', type: 'button', onclick: () => openExport({ key, title: data.schema.title }) }, 'Export');
+  const changesBtn = h('button', { class: 'btn', type: 'button', onclick: () => openChanges(key, data.schema.title) }, 'What changed');
   const historyBtn = h('button', { class: 'btn', type: 'button', onclick: () => openHistory(key, data.schema.title, { dirty: ed.isDirty, onRestored: () => { S.dirtyGuard = null; refreshEntries().then(() => editor(key)); } }) }, 'History');
 
   const guard = () => !ed.isDirty() || window.confirm('You have unsaved changes on this page. Leave without saving?');
@@ -294,13 +295,49 @@ async function editor(key) {
 
   clear(view).append(
     h('div', { class: 'crumb' }, link('/', 'Overview'), ' / ', data.schema.group),
-    h('div', { class: 'head' }, h('div', null, h('h1', null, data.schema.title), data.schema.description ? h('p', { class: 'lede' }, data.schema.description) : null), h('div', { class: 'actions' }, exportBtn, historyBtn, resetAll)),
+    h('div', { class: 'head' }, h('div', null, h('h1', null, data.schema.title), data.schema.description ? h('p', { class: 'lede' }, data.schema.description) : null), h('div', { class: 'actions' }, exportBtn, changesBtn, historyBtn, resetAll)),
     summary, conflict, ed.el,
     h('div', { class: 'savebar' }, status, h('div', { class: 'row' }, revertBtn, saveBtn)));
 }
 
 /* ------------------------------------------------------- history and rollback */
 const partLabel = (part) => (part === 'list' ? 'Items' : part === 'sections' ? 'Section switches' : part.replace(/[-_]/g, ' ').replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/^./, (c) => c.toUpperCase()));
+
+/* ------------------------------------------------------------ what changed */
+const ITEM_CHANGE = { added: 'Added', removed: 'Removed', hidden: 'Hidden on the website', shown: 'Shown again on the website' };
+
+/** One side of a change: text, a picture or film, or "the site default". */
+function changeSide(change, side, assets) {
+  const v = change[side];
+  if (change.kind === 'media') {
+    if (!v) return h('div', { class: 'chg__side chg__side--none' }, 'The site default picture');
+    const a = assets[v.assetId];
+    if (!a) return h('div', { class: 'chg__side chg__side--none' }, 'A file that is no longer in the library');
+    const crop = v.crop ? ' · cropped' : '';
+    const trim = v.trim ? ` · ${v.trim.start.toFixed(1)} s to ${v.trim.end.toFixed(1)} s` : '';
+    return h('div', { class: 'chg__side' }, h('img', { class: 'chg__thumb', src: a.thumb, alt: a.alt || a.name, loading: 'lazy' }), h('div', { class: 'hint' }, `${a.name}${a.width ? ` · ${a.width}×${a.height}` : ''}${crop}${trim}`));
+  }
+  return h('div', { class: v ? 'chg__side' : 'chg__side chg__side--none' }, v || '(empty)');
+}
+
+/** What changed on a page: against what is live, or (with a version) what one history entry changed. */
+async function openChanges(key, title, { version } = {}) {
+  const body = h('div', null, h('div', { class: 'skeleton', style: 'height:140px' }));
+  modal(version ? `What changed in version ${version}: ${title}` : `What changed: ${title}`, body, { wide: true });
+  const res = await get(version ? `/entries/${key}/history/${version}/changes` : `/entries/${key}/changes`);
+  if (!document.body.contains(body)) return;
+  if (!res.ok) { clear(body).append(h('div', { class: 'note note--error', role: 'alert' }, describe(res.error, res.requestId))); return; }
+  const { changes, assets, baselineLabel, note } = res.data;
+  const intro = h('p', { class: 'hint' }, version ? `Compared with ${baselineLabel}.` : `Saved changes compared with ${baselineLabel}. Anything you have typed but not saved is not included.`);
+  if (note) return void clear(body).append(intro, h('p', null, note));
+  if (!changes.length) return void clear(body).append(intro, h('p', null, version ? 'This entry did not change any content.' : 'No differences: this page is the same as what is live.'));
+  clear(body).append(intro, h('p', null, h('strong', null, `${changes.length} change${changes.length === 1 ? '' : 's'}`)), ...changes.map((c) => h('div', { class: 'chg' },
+    h('div', { class: 'chg__path' }, c.path.join(' › ')),
+    c.kind === 'item'
+      ? h('span', { class: `pill${c.change === 'removed' || c.change === 'hidden' ? '' : ' pill--y'}` }, ITEM_CHANGE[c.change])
+      : h('div', { class: 'chg__cols' }, h('div', null, h('div', { class: 'chg__tag' }, version ? 'Before this entry' : 'Live now'), changeSide(c, 'before', assets)), h('div', null, h('div', { class: 'chg__tag' }, version ? 'After this entry' : 'Saved draft'), changeSide(c, 'after', assets))))));
+}
+
 const actionText = (r) => (r.action === 'reset' ? 'Reset to the website defaults' : r.action === 'restore' ? (r.note || 'Restored an earlier version') : (r.note || 'Saved'));
 
 /** Every earlier version of one page, with a button to put it back. */
@@ -328,7 +365,7 @@ async function openHistory(key, title, { dirty, onRestored }) {
         h('td', null, when(r.at), r.current ? h('div', null, h('span', { class: 'pill pill--y' }, 'Current')) : null),
         h('td', null, r.by),
         h('td', null, h('strong', null, actionText(r)), r.changed.length ? h('div', { class: 'hint' }, r.changed.map(partLabel).join(', ')) : null),
-        h('td', null, r.current ? null : h('button', { class: 'btn btn--small', type: 'button', onclick: (e) => restore(r, e.currentTarget) }, 'Restore'))))))));
+        h('td', null, h('div', { class: 'row' }, h('button', { class: 'btn btn--small', type: 'button', onclick: () => openChanges(key, title, { version: r.version }) }, 'Details'), r.current ? null : h('button', { class: 'btn btn--small', type: 'button', onclick: (e) => restore(r, e.currentTarget) }, 'Restore')))))))));
   };
   load();
 }
@@ -493,7 +530,7 @@ async function openPublish() {
   const out = h('div');
   const go = h('button', { class: 'btn btn--primary', type: 'button', disabled: !pending.length }, 'Publish to the website');
   const dlg = modal('Publish', h('div', { class: 'fields' },
-    pending.length ? h('div', null, h('p', null, `${pending.length} page${pending.length === 1 ? ' has' : 's have'} changes that are not on the website yet:`), h('ul', null, pending.map((e) => h('li', null, e.title)))) : h('p', null, 'Everything saved is already published. There is nothing new to put on the website.'),
+    pending.length ? h('div', null, h('p', null, `${pending.length} page${pending.length === 1 ? ' has' : 's have'} changes that are not on the website yet:`), h('ul', null, pending.map((e) => h('li', null, e.title, ' ', h('button', { class: 'btn btn--link', type: 'button', onclick: () => openChanges(e.key, e.title) }, 'See what changed'))))) : h('p', null, 'Everything saved is already published. There is nothing new to put on the website.'),
     h('div', { class: 'field' }, h('label', { for: 'pn' }, 'Note (optional)'), note), out, h('div', { class: 'row' }, go)));
   note.id = 'pn';
   go.onclick = async () => {

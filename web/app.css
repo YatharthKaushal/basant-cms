@@ -34,6 +34,17 @@
 }
 :root[data-theme='light'] { color-scheme: light; }
 
+/* what changed: old and new side by side */
+.chg { border: 1px solid var(--line); padding: 12px 14px; margin: 0 0 12px; }
+.chg__path { font-weight: 700; margin-bottom: 8px; overflow-wrap: anywhere; }
+.chg__cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.chg__tag { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--steel); margin-bottom: 4px; }
+.chg__side { background: var(--light); padding: 8px 10px; white-space: pre-wrap; overflow-wrap: anywhere; border-left: 3px solid var(--ok); min-height: 36px; }
+.chg__cols > div:first-child .chg__side { border-left-color: var(--danger); }
+.chg__side--none { color: var(--steel); font-style: italic; }
+.chg__thumb { display: block; max-width: 100%; max-height: 160px; margin-bottom: 6px; }
+@media (max-width: 640px) { .chg__cols { grid-template-columns: 1fr; } }
+
 /* theme switch: a small pill with a sun and a moon, the active one highlighted */
 .theme { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border: 2px solid #555; border-radius: 999px; background: transparent; cursor: pointer; }
 .theme svg { width: 18px; height: 18px; padding: 3px; box-sizing: content-box; border-radius: 50%; color: #cfcfcf; }

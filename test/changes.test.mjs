@@ -1,0 +1,47 @@
+// "What changed" and the sidebar dot: compared by content against what is live, with old and new values side by side. No database needed.
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { diffStates, differsFromLive } from '../lib/changes.mjs';
+import { loadDefaults } from '../lib/defaults.mjs';
+
+loadDefaults();
+
+test('a text edit shows the old and the new words, with the field named', async () => {
+  const { changes } = await diffStates('contact', { data: {} }, { data: { photo: { caption: 'A new caption' } } });
+  assert.equal(changes.length, 1);
+  assert.equal(changes[0].kind, 'text');
+  assert.match(changes[0].before, /MUVL component/);
+  assert.equal(changes[0].after, 'A new caption');
+  assert.ok(changes[0].path.length >= 1);
+});
+
+test('editing a field back to its default reads as no change', async () => {
+  const live = { data: { photo: { caption: 'Changed' } } };
+  const { changes } = await diffStates('contact', live, { data: {} });
+  assert.equal(changes.length, 1);
+  assert.equal(changes[0].after.includes('MUVL component'), true);
+  assert.deepEqual((await diffStates('contact', { data: {} }, { data: {} })).changes, []);
+});
+
+test('a list: an added machine, a hidden one and a new order are each named', async () => {
+  const base = (await diffStates('machines', { data: {} }, { data: {} })).changes;
+  assert.deepEqual(base, []);
+  const { changes } = await diffStates('machines', { data: {} }, { data: [
+    { id: 'cmm', visible: false }, { id: 'variaxis-c600' }, { id: 'haas-ec400' }, { id: 'item-abc123', model: 'Test Lathe', visible: true },
+  ] });
+  const kinds = changes.map((c) => `${c.kind}:${c.change ?? ''}`);
+  assert.ok(kinds.includes('item:added'), kinds.join());
+  assert.ok(kinds.includes('item:hidden'), kinds.join());
+  assert.ok(changes.some((c) => c.path.at(-1) === 'Order'), 'a new order is reported');
+});
+
+test('the sidebar dot follows content, not version numbers', () => {
+  const live = { number: 3, versions: { contact: 2 }, state: { contact: { data: { photo: { caption: 'Live' } } } } };
+  assert.equal(differsFromLive({ version: 9, data: { photo: { caption: 'Live' } } }, live, 'contact'), false, 'same content, higher version: no dot');
+  assert.equal(differsFromLive({ version: 3, data: { photo: { caption: 'Draft' } } }, live, 'contact'), true);
+  assert.equal(differsFromLive({ version: 4, data: {} }, live, 'contact'), true, 'reset after publishing a change differs from live');
+  assert.equal(differsFromLive({ version: 4, data: {} }, undefined, 'contact'), false, 'nothing published and nothing edited: no dot (a save followed by a reset)');
+  assert.equal(differsFromLive({ version: 1, data: { photo: { caption: 'x' } } }, undefined, 'contact'), true);
+  assert.equal(differsFromLive(undefined, live, 'quality'), false, 'a page never edited and never published');
+  assert.equal(differsFromLive({ version: 2, data: {} }, { number: 1, versions: { contact: 1 } }, 'contact'), true, 'an old release without recorded state falls back to versions');
+});

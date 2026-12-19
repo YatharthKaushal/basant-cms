@@ -11,6 +11,7 @@ import { closeDb, db, dbStatus } from './lib/db.mjs';
 import { defaults, loadDefaults } from './lib/defaults.mjs';
 import { COOLDOWN_SECONDS, deployConfigured, triggerDeploy } from './lib/deploy.mjs';
 import { env } from './lib/env.mjs';
+import { changesAgainstLive, changesInRevision } from './lib/changes.mjs';
 import { getEntry, listEntries, resetEntry, saveEntry } from './lib/entries.mjs';
 import { downloadUrlFor, streamEntriesExport, streamLibraryExport, streamSiteFile } from './lib/export.mjs';
 import { listHistory, restoreRelease, restoreRevision } from './lib/history.mjs';
@@ -155,6 +156,16 @@ async function api(req, res, requestId, pathname) {
     return ok(res, requestId, await resetEntry(user, m[0]));
   }
 
+  if ((m = match(pathname, /^\/api\/v1\/entries\/([a-z0-9-]+)\/changes$/))) {
+    only('GET');
+    await authorize(req, 'content:read', m[0]);
+    return ok(res, requestId, await changesAgainstLive(m[0]));
+  }
+  if ((m = match(pathname, /^\/api\/v1\/entries\/([a-z0-9-]+)\/history\/(\d+)\/changes$/))) {
+    only('GET');
+    await authorize(req, 'content:read', m[0]);
+    return ok(res, requestId, await changesInRevision(m[0], Number(m[1])));
+  }
   if ((m = match(pathname, /^\/api\/v1\/entries\/([a-z0-9-]+)\/history$/))) {
     only('GET');
     await authorize(req, 'content:read', m[0]);
