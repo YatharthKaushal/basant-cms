@@ -86,3 +86,7 @@ Still missing from the checklist (nothing in the folder covers it): installed ma
 - Tested: restored `quality` version 1 (the stock scanner and credit caption came back as a draft), then reset it. No release was published at any point.
 - Caption fields have length limits that protect the layout (98 characters on the Quality scanner caption), so the credit captions are short: "Stock image, not Basant's own. Photo: <author>, <licence>, via Wikimedia Commons." The full title and source link are in the library asset's alt text and here.
 - Not seeded as a restorable entry: the Services "3D scanning" card (its stock picture is CC BY 2.0 and a card has no caption field to carry the credit). The picture is in the library only.
+
+## 8. The five new photos in the CMS library (added later, 19 December 2026)
+
+The five new photos are the website's own defaults, so at first only the three old stock pictures were in the file library and the new ones were not. They were then uploaded as `basant-photo-founder-ak-jain`, `basant-photo-hexagon-scanner`, `basant-photo-cad-cam-workstation`, `basant-photo-height-gauge-inspection` and `basant-photo-impeller-5axis`, each with its alt text, so an editor can choose them again after changing a slot. Nothing uses them as a CMS edit; the site still shows them as defaults. The library holds 8 files: 3 old stock, 5 new.
