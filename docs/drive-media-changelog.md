@@ -90,3 +90,7 @@ Still missing from the checklist (nothing in the folder covers it): installed ma
 ## 8. The five new photos in the CMS library (added later, 19 December 2026)
 
 The five new photos are the website's own defaults, so at first only the three old stock pictures were in the file library and the new ones were not. They were then uploaded as `basant-photo-founder-ak-jain`, `basant-photo-hexagon-scanner`, `basant-photo-cad-cam-workstation`, `basant-photo-height-gauge-inspection` and `basant-photo-impeller-5axis`, each with its alt text, so an editor can choose them again after changing a slot. Nothing uses them as a CMS edit; the site still shows them as defaults. The library holds 8 files: 3 old stock, 5 new.
+
+## 9. Every website picture and film is in the library (19 December 2026)
+
+The library now holds a copy of each picture and film the website's CMS defaults point at: 46 files (33 pictures, 13 films), named `site-<file>`, each tagged with the website file it copies. The five untagged `basant-photo-*` copies from section 8 were replaced by tagged ones. The file cards show "Website default, N places" and the "Where it is used" dialog lists the pages and fields. Nothing is chosen on any page and nothing was published. The three `previous-default-stock-*` files stay as they are: page history depends on them.
