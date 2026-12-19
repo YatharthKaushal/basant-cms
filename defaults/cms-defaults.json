@@ -1824,6 +1824,642 @@
       }
     }
   },
+  "capabilities-hub": {
+    "hero": {
+      "title": [
+        "From sample to",
+        "inspected hardware."
+      ],
+      "lead": "Scan, CAD, CAM, machining, CMM and first article inspection: an engineering-led route from your starting point to a documented component."
+    },
+    "workflow": {
+      "label": "The engineering workflow",
+      "title": [
+        "Six steps.",
+        "One connected route."
+      ],
+      "text": "A physical sample starts with measurement and reconstruction. A complete customer model or drawing can enter at CAD review. The route and deliverables are agreed for the order."
+    },
+    "steps": [
+      {
+        "title": "Scan",
+        "short": "Capture the sample.",
+        "text": "Where the starting point is a physical component, agree how its geometry and critical features will be captured for reverse engineering."
+      },
+      {
+        "title": "CAD",
+        "short": "Reconstruct design intent.",
+        "text": "Develop or review the model, drawing, datums and functional requirements that define the component."
+      },
+      {
+        "title": "CAM",
+        "short": "Plan the toolpath.",
+        "text": "Define setups, fixtures, tooling and machining sequences. Review toolpaths before the first cut."
+      },
+      {
+        "title": "Machining",
+        "short": "Make the component.",
+        "text": "Produce the component on the machining route chosen for its geometry, material, quantity and tolerance requirements."
+      },
+      {
+        "title": "CMM",
+        "short": "Measure against the drawing.",
+        "text": "Measure the defined characteristics against nominal values and tolerances in the dedicated inspection room."
+      },
+      {
+        "title": "FAI",
+        "short": "Document the first article.",
+        "text": "Record first article results in the format agreed with the customer, including AS9102 forms when the order calls for them."
+      }
+    ],
+    "io": {
+      "label": "Customer input to Basant output",
+      "title": [
+        "What you provide.",
+        "What you receive."
+      ],
+      "text": "The technical review defines the scope before work begins, including the files, physical parts and inspection evidence to be delivered.",
+      "caption": "Typical input, engineering scope and deliverables, agreed per order",
+      "rows": [
+        [
+          "Physical sample",
+          "3D scanning and reverse engineering",
+          "CAD model and drawing"
+        ],
+        [
+          "CAD model or drawing",
+          "DFM and process planning",
+          "Manufacturing proposal"
+        ],
+        [
+          "Prototype requirement",
+          "CAM, tooling and machining",
+          "Inspection-backed prototype"
+        ],
+        [
+          "Production requirement",
+          "Process control and repeat machining",
+          "Documented production batch"
+        ],
+        [
+          "Complex geometry",
+          "5-axis machining and CMM validation",
+          "FAI and dimensional evidence"
+        ]
+      ]
+    },
+    "films": {
+      "label": "Inside the plant",
+      "title": [
+        "Machining and",
+        "measurement, on site."
+      ],
+      "text": "Actual footage from the Basant plant in Jalandhar: the machining hall and the dedicated CMM inspection room."
+    },
+    "geometry": {
+      "label": "Engineering geometry",
+      "title": [
+        "Read the features.",
+        "Plan the route."
+      ]
+    },
+    "materials": {
+      "label": "Materials and component types",
+      "title": [
+        "Start with the geometry.",
+        "Define the material."
+      ],
+      "text": "Housings, brackets and payload hardware sit alongside other geometry types that can be discussed during a technical review. Material experience and suitability are confirmed against the drawing, grade and specification for each enquiry.",
+      "caption": "Enquiry review guide: geometry types do not imply demonstrated production of a particular component or material",
+      "note": "Include the material standard, heat treatment, coating or finish, quantity and required inspection documents with your enquiry.",
+      "rows": [
+        [
+          "Housings, brackets and payload hardware",
+          "Multi-face features, datum relationships and fixturing",
+          "Material grade, condition and certification"
+        ],
+        [
+          "Diffusers and impellers",
+          "Flow-path geometry, access and inspection strategy",
+          "Drawing-specified material and machinability"
+        ],
+        [
+          "Compressor wheels and blades",
+          "Contoured surfaces, tool access and dimensional verification",
+          "Material specification and process requirements"
+        ],
+        [
+          "Air-compressor components",
+          "Bores, interfaces and sealing features",
+          "Grade, condition and traceability requirements"
+        ],
+        [
+          "Prismatic components",
+          "Horizontal or positional machining and repeat setups",
+          "Drawing-specified material and stock form"
+        ],
+        [
+          "Development prototypes",
+          "What the part must prove; printing or machining route",
+          "Fit-check or functional material requirements"
+        ]
+      ]
+    },
+    "index": {
+      "label": "Explore the capabilities",
+      "title": [
+        "The detail behind",
+        "each process."
+      ],
+      "text": "Review the engineering, machining and metrology capabilities that support the route for your component."
+    },
+    "servicesCard": {
+      "title": "Our Services",
+      "text": "Need scanning, CAD, reverse engineering or a printed prototype on its own? Start with the service you need."
+    },
+    "guides": {
+      "text": "Preparing a drawing or inspection brief?",
+      "button": "Technical Guides"
+    },
+    "glance": {
+      "label": "Equipment and controls",
+      "title": [
+        "Capabilities",
+        "at a glance."
+      ],
+      "text": "Equipment and quality-system facts, with part-specific requirements established at review."
+    },
+    "faq": {
+      "label": "Before you send an enquiry",
+      "title": [
+        "A few practical",
+        "questions."
+      ],
+      "items": [
+        {
+          "q": "What should I send for a quotation?",
+          "a": "A 3D model (STEP) together with a 2D drawing (PDF or DWG) that carries the tolerances, material, finish, quantity and quality requirements. If you only have a sample part or a sketch, send what you have. The engineering review will tell you what else is needed."
+        },
+        {
+          "q": "What tolerances can you hold?",
+          "a": "Achievable tolerance depends on the feature, the material and the size of the part, so we confirm it feature by feature during the engineering review instead of quoting one headline number. Mark the critical dimensions on your drawing and we will tell you how each will be machined and measured."
+        },
+        {
+          "q": "Can we sign an NDA before sharing drawings?",
+          "a": "Yes. Select the NDA option in Request a Quote before sharing technical files. A mutual NDA can be executed before detailed technical information is exchanged."
+        },
+        {
+          "q": "Can you accept export-controlled drawings?",
+          "a": "Not through this website. If your data is subject to ITAR, EAR or similar controls, contact us before sending anything so that a compliant route can be agreed."
+        }
+      ]
+    },
+    "detail": {
+      "scope": {
+        "label": "Scope",
+        "title": [
+          "What the process",
+          "covers."
+        ],
+        "text": "Define the component, the application and the evidence required. The engineering review confirms the scope for your order."
+      },
+      "glance": {
+        "label": "Technical summary",
+        "title": [
+          "Capability",
+          "at a glance."
+        ],
+        "text": "Part-specific tolerances, material, size, finish and lead time are confirmed during the engineering review."
+      },
+      "process": {
+        "label": "The process",
+        "title": [
+          "From the first review",
+          "to the recorded result."
+        ]
+      },
+      "faq": {
+        "label": "Practical questions",
+        "title": [
+          "Plan your",
+          "enquiry."
+        ]
+      },
+      "more": {
+        "label": "Connected capabilities",
+        "title": [
+          "The rest of",
+          "the workflow."
+        ]
+      },
+      "allButton": "All Capabilities"
+    }
+  },
+  "cap-5-axis-machining": {
+    "label": "5-Axis Machining",
+    "title": [
+      "5-Axis",
+      "Machining"
+    ],
+    "heading": "Complex Parts. Controlled Processes.",
+    "oneLiner": "Complex, multi-face components machined in fewer setups, with the datum structure kept intact.",
+    "intro": [
+      "Five-axis machining lets the tool reach five sides of a part, and any compound angle between them, without the part being unclamped.",
+      "Each project begins with an assessment of geometry, tolerances, material, quantity and inspection requirements. The machining strategy is then developed around the component rather than forcing the component into a predefined process.",
+      "Simultaneous 5-axis work runs on a Mazak VARIAXIS C-600; prismatic parts and repeat batches run on a Haas EC-400 horizontal machining center with a pallet pool."
+    ],
+    "covers": [
+      {
+        "title": "Simultaneous 5-axis",
+        "text": "Simultaneous motion for contoured and swept geometry. Suitability for an impeller, diffuser or bladed part is assessed against its drawing and material."
+      },
+      {
+        "title": "3+2 positional machining",
+        "text": "Features on several faces and compound angles reached in one clamping, each machined as a rigid 3-axis cut."
+      },
+      {
+        "title": "Horizontal machining",
+        "text": "Four-sided work on prismatic parts, with a pallet pool for fixtured repeat production."
+      },
+      {
+        "title": "Prototype to production",
+        "text": "The same program, fixtures and inspection plan carry a part from first article to batch."
+      }
+    ],
+    "process": [
+      {
+        "title": "Engineering review",
+        "text": "Drawing and model are reviewed for geometry, tolerances, material and inspection requirements."
+      },
+      {
+        "title": "Process plan",
+        "text": "Setups, fixtures, tooling and the machining sequence are defined around the datum scheme."
+      },
+      {
+        "title": "Programming",
+        "text": "Toolpaths are generated and checked before the first cut."
+      },
+      {
+        "title": "Machining",
+        "text": "The first part is machined and verified before the batch is released."
+      },
+      {
+        "title": "Inspection",
+        "text": "Features are measured against the drawing and the results are recorded."
+      }
+    ],
+    "faqs": [
+      {
+        "q": "When is 5-axis machining the right choice?",
+        "a": "When a part has features on several faces, compound angles, undercuts or contoured surfaces. A simple prismatic part is usually faster and cheaper on a 3-axis or horizontal machine, and we will say so at the review stage."
+      },
+      {
+        "q": "Which machines do you use?",
+        "a": "A Mazak VARIAXIS C-600 5-axis vertical machining center for simultaneous and 3+2 work, and a Haas EC-400 horizontal machining center with a pallet pool for prismatic parts and repeat batches."
+      },
+      {
+        "q": "Which aerospace parts suit the 5-axis cell?",
+        "a": "Housings, brackets, manifolds and other parts with features on several faces or compound angles. Send the drawing and the quality requirements of your program, and the route is confirmed in the engineering review."
+      },
+      {
+        "q": "What tolerances can you hold?",
+        "a": "Achievable tolerance depends on the feature, the material and the size of the part, so we confirm it feature by feature during the engineering review instead of quoting one headline number. Mark the critical dimensions on your drawing and we will tell you how each will be machined and measured."
+      },
+      {
+        "q": "Which materials do you machine?",
+        "a": "State the material and specification on your drawing. During the review we confirm how it will be sourced, what certification will accompany it and how it affects the machining approach."
+      },
+      {
+        "q": "What should I send for a quotation?",
+        "a": "A 3D model (STEP) together with a 2D drawing (PDF or DWG) that carries the tolerances, material, finish, quantity and quality requirements. If you only have a sample part or a sketch, send what you have. The engineering review will tell you what else is needed."
+      },
+      {
+        "q": "Can we sign an NDA before sharing drawings?",
+        "a": "Yes. Select the NDA option in Request a Quote before sharing technical files. A mutual NDA can be executed before detailed technical information is exchanged."
+      }
+    ]
+  },
+  "cap-reverse-engineering-3d-scanning": {
+    "label": "Reverse Engineering",
+    "title": [
+      "Reverse",
+      "Engineering",
+      "& 3D Scanning"
+    ],
+    "heading": "From Existing Component to Engineering Data.",
+    "oneLiner": "From a physical sample to a model and a drawing you can manufacture and inspect against.",
+    "intro": [
+      "Where original design data is incomplete or unavailable, reverse engineering reconstructs the information required for manufacturing.",
+      "An existing component is studied and measured, its geometry is rebuilt as a CAD model, and the functional features are given tolerances so the part can be made again and proven to be right.",
+      "Reverse engineering is part of our certified scope: ISO 9001:2015 (QRO, certificate 305025110560Q) for the reverse engineering and manufacturing of precision engineering components."
+    ],
+    "covers": [
+      {
+        "title": "Measurement",
+        "text": "The sample is measured feature by feature; critical geometry is taken on the CMM."
+      },
+      {
+        "title": "CAD reconstruction",
+        "text": "Measured data becomes a clean parametric model, not a copy of the wear on the sample."
+      },
+      {
+        "title": "Manufacturing drawing",
+        "text": "Datums, dimensions and tolerances are defined so the part can be inspected."
+      },
+      {
+        "title": "Prototype and validation",
+        "text": "A first part is machined and compared against the sample and the new drawing."
+      }
+    ],
+    "process": [
+      {
+        "title": "Sample review",
+        "text": "We agree what the part does, which features matter and what must be delivered."
+      },
+      {
+        "title": "Measurement",
+        "text": "Geometry is captured and critical features are measured on the CMM."
+      },
+      {
+        "title": "Modeling",
+        "text": "A CAD model is built to design intent and reviewed with you."
+      },
+      {
+        "title": "Drawing",
+        "text": "Datums and tolerances are applied to the functional features."
+      },
+      {
+        "title": "Prototype",
+        "text": "A part is machined, measured and compared with the sample."
+      }
+    ],
+    "faqs": [
+      {
+        "q": "What do you need from me to start?",
+        "a": "The sample part, a description of how it is used, and anything you know about the material and mating parts. More than one sample helps separate design intent from wear and manufacturing variation."
+      },
+      {
+        "q": "What do I receive at the end?",
+        "a": "A 3D CAD model and a 2D manufacturing drawing and, if you ask for it, a machined prototype with an inspection report against the new drawing."
+      },
+      {
+        "q": "How do you decide tolerances when there is no drawing?",
+        "a": "From function: fits with mating parts, the measured variation across samples, and standard practice for the feature type. Each tolerance on the new drawing is agreed with you before manufacture."
+      },
+      {
+        "q": "Can you identify the material of a sample?",
+        "a": "Material identification needs laboratory analysis. Tell us if it is required and we will include it in the scope of the review."
+      },
+      {
+        "q": "Do I own the resulting data?",
+        "a": "Ownership of the model and drawing is agreed in the quotation. Make sure you have the right to reproduce the part you send. We cannot reverse engineer components protected by someone else’s rights."
+      },
+      {
+        "q": "Can we sign an NDA before sharing drawings?",
+        "a": "Yes. Select the NDA option in Request a Quote before sharing technical files. A mutual NDA can be executed before detailed technical information is exchanged."
+      }
+    ]
+  },
+  "cap-cmm-precision-metrology": {
+    "label": "CMM & Inspection",
+    "title": [
+      "CMM & Precision",
+      "Metrology"
+    ],
+    "heading": "Measure. Verify. Document.",
+    "oneLiner": "Dimensional inspection that proves a component meets its drawing, and records it.",
+    "intro": [
+      "Manufacturing precision is only valuable when it can be verified.",
+      "Dimensional inspection validates each component against the customer drawing and the requirements defined at order. Our inspection approach is designed to identify dimensional variation, maintain process control and support traceability.",
+      "Measurement is carried out on a bridge-type coordinate measuring machine with a Renishaw UCC controller, in a dedicated inspection room separate from the shop floor."
+    ],
+    "covers": [
+      {
+        "title": "First article inspection",
+        "text": "The first part off a new process is fully measured before the batch is released, on AS9102 forms when the order calls for them."
+      },
+      {
+        "title": "In-process inspection",
+        "text": "Critical features are checked during production so drift is caught early."
+      },
+      {
+        "title": "Final inspection",
+        "text": "Parts are verified against the drawing before dispatch."
+      },
+      {
+        "title": "Inspection reports",
+        "text": "Measured values are recorded against nominal and tolerance, feature by feature."
+      }
+    ],
+    "process": [
+      {
+        "title": "Inspection plan",
+        "text": "Critical features, datums and the reporting format are agreed at order."
+      },
+      {
+        "title": "Program",
+        "text": "A measurement routine is written from the drawing or CAD model."
+      },
+      {
+        "title": "Measure",
+        "text": "The part is fixtured, aligned to its datums and measured."
+      },
+      {
+        "title": "Report",
+        "text": "Actual values are reported against nominal and tolerance."
+      },
+      {
+        "title": "Record",
+        "text": "Results are filed with the job for traceability."
+      }
+    ],
+    "faqs": [
+      {
+        "q": "What inspection equipment do you use?",
+        "a": "A bridge-type coordinate measuring machine (Accurate CMM with Renishaw UCC controller), housed in a dedicated inspection room."
+      },
+      {
+        "q": "What does a CMM report contain?",
+        "a": "For each characteristic: the nominal value, the tolerance, the measured value and the deviation, with an in- or out-of-tolerance result, identified against the drawing."
+      },
+      {
+        "q": "Do you provide first article inspection reports?",
+        "a": "Yes. Tell us the format you require when you send the RFQ (for example AS9102 forms) so the inspection plan is built around it."
+      },
+      {
+        "q": "Can you inspect parts you did not machine?",
+        "a": "Send the drawing and a description of the part. We will confirm whether it fits our measuring equipment and what the report would cover."
+      },
+      {
+        "q": "What is your measuring accuracy?",
+        "a": "Measuring uncertainty depends on the feature, its size and how it is fixtured. We confirm what can be verified for each critical characteristic during the engineering review."
+      },
+      {
+        "q": "What should I send for a quotation?",
+        "a": "A 3D model (STEP) together with a 2D drawing (PDF or DWG) that carries the tolerances, material, finish, quantity and quality requirements. If you only have a sample part or a sketch, send what you have. The engineering review will tell you what else is needed."
+      }
+    ]
+  },
+  "cap-cad-cam-engineering": {
+    "label": "CAD/CAM",
+    "title": [
+      "CAD/CAM",
+      "Engineering"
+    ],
+    "heading": "Manufacturing Begins Digitally.",
+    "oneLiner": "Digital manufacturing workflows connecting component design with efficient, verified machining strategies.",
+    "intro": [
+      "Our CAD/CAM workflow connects engineering data with production.",
+      "Customer drawings and models are reviewed to develop machining strategies, toolpaths, fixtures and manufacturing sequences designed around efficiency and dimensional control.",
+      "From the initial engineering review to final machining, digital tools support every stage of the manufacturing process."
+    ],
+    "covers": [
+      {
+        "title": "Manufacturability review",
+        "text": "Geometry, tolerances and material are checked against how the part will actually be made."
+      },
+      {
+        "title": "Toolpath programming",
+        "text": "3-axis, 3+2 and simultaneous 5-axis toolpaths are programmed and verified before cutting."
+      },
+      {
+        "title": "Fixture planning",
+        "text": "Work-holding is designed around the datum scheme and the number of setups."
+      },
+      {
+        "title": "Process documentation",
+        "text": "Setup sheets, tool lists and inspection points keep the process repeatable."
+      }
+    ],
+    "process": [
+      {
+        "title": "Data intake",
+        "text": "Models and drawings are received and checked for completeness and revision."
+      },
+      {
+        "title": "Review",
+        "text": "Manufacturability questions are raised with you before quotation."
+      },
+      {
+        "title": "Planning",
+        "text": "Setups, fixtures and tooling are defined."
+      },
+      {
+        "title": "Programming",
+        "text": "Toolpaths are created and verified."
+      },
+      {
+        "title": "Release",
+        "text": "The process is documented and released to the shop floor."
+      }
+    ],
+    "faqs": [
+      {
+        "q": "What should I send for a quotation?",
+        "a": "A 3D model (STEP) together with a 2D drawing (PDF or DWG) that carries the tolerances, material, finish, quantity and quality requirements. If you only have a sample part or a sketch, send what you have. The engineering review will tell you what else is needed."
+      },
+      {
+        "q": "Do you give design-for-manufacture feedback?",
+        "a": "Yes. The engineering review highlights features that are difficult or expensive to machine or measure, and proposes changes where function allows. Nothing is changed without your approval."
+      },
+      {
+        "q": "Which file formats can you work with?",
+        "a": "STEP is preferred for 3D models, with a PDF or DWG drawing for tolerances and notes. STL files are accepted for reference geometry. Several files can be sent together as a ZIP archive."
+      },
+      {
+        "q": "Do you work from inch or metric drawings?",
+        "a": "Both. Parts are programmed and inspected in the units of your drawing."
+      },
+      {
+        "q": "What tolerances can you hold?",
+        "a": "Achievable tolerance depends on the feature, the material and the size of the part, so we confirm it feature by feature during the engineering review instead of quoting one headline number. Mark the critical dimensions on your drawing and we will tell you how each will be machined and measured."
+      },
+      {
+        "q": "Can we sign an NDA before sharing drawings?",
+        "a": "Yes. Select the NDA option in Request a Quote before sharing technical files. A mutual NDA can be executed before detailed technical information is exchanged."
+      }
+    ]
+  },
+  "cap-3d-printing-prototyping": {
+    "label": "Prototyping",
+    "title": [
+      "3D Printing &",
+      "Prototyping"
+    ],
+    "heading": "Prove the Design Before the Batch.",
+    "oneLiner": "Prototype parts and fit-check models that shorten the path from a design to a machined, inspected component.",
+    "intro": [
+      "A prototype answers questions that a drawing cannot: does it fit, can it be assembled, does it do its job.",
+      "Printed models are used for form and fit checks, fixture trials and design reviews; machined prototypes are made in the production material when the part has to be tested.",
+      "Because prototyping sits beside reverse engineering, programming and inspection, what is learned from the first part goes straight into the manufacturing plan."
+    ],
+    "covers": [
+      {
+        "title": "Form and fit models",
+        "text": "Printed parts to check assembly, clearances and ergonomics before metal is cut."
+      },
+      {
+        "title": "Machined prototypes",
+        "text": "One-off and small-quantity parts in the specified material, made to the drawing."
+      },
+      {
+        "title": "Fixture and gauge trials",
+        "text": "Work-holding concepts are tried on a printed part before the fixture is made."
+      },
+      {
+        "title": "Development hardware",
+        "text": "Prototypes, test articles and small batches while a design matures."
+      }
+    ],
+    "process": [
+      {
+        "title": "Brief",
+        "text": "We agree what the prototype has to prove."
+      },
+      {
+        "title": "Method",
+        "text": "Printing or machining is chosen to suit the question and the material."
+      },
+      {
+        "title": "Build",
+        "text": "The prototype is produced from your model."
+      },
+      {
+        "title": "Check",
+        "text": "It is measured or trial-fitted and the findings are recorded."
+      },
+      {
+        "title": "Next step",
+        "text": "The design is updated, or the part moves to production planning."
+      }
+    ],
+    "faqs": [
+      {
+        "q": "Printed or machined: which prototype do I need?",
+        "a": "A printed model is the quickest way to check shape, fit and assembly. If the prototype has to carry load, seal, or be tested in service conditions, it should be machined from the specified material."
+      },
+      {
+        "q": "Which printing processes and materials do you offer?",
+        "a": "Tell us what the prototype has to demonstrate and we will confirm the process and material that suit it when we review your inquiry."
+      },
+      {
+        "q": "Can a prototype order move straight into production?",
+        "a": "Yes. Programs, fixtures and the inspection plan developed for a machined prototype are carried into the production process."
+      },
+      {
+        "q": "Do you prototype from a sample instead of a model?",
+        "a": "Yes. The sample is reverse engineered into a CAD model first, and the prototype is produced from that model."
+      },
+      {
+        "q": "What should I send for a quotation?",
+        "a": "A 3D model (STEP) together with a 2D drawing (PDF or DWG) that carries the tolerances, material, finish, quantity and quality requirements. If you only have a sample part or a sketch, send what you have. The engineering review will tell you what else is needed."
+      },
+      {
+        "q": "Can we sign an NDA before sharing drawings?",
+        "a": "Yes. Select the NDA option in Request a Quote before sharing technical files. A mutual NDA can be executed before detailed technical information is exchanged."
+      }
+    ]
+  },
   "contact": {
     "hero": {
       "label": "Contact",
