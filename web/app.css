@@ -52,36 +52,39 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* buttons: one yellow primary per view */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 8px 18px; border: 2px solid var(--black); background: var(--white); color: var(--black); font-family: var(--font-head); font-weight: 700; font-size: 13px; letter-spacing: 0.02em; text-decoration: none; cursor: pointer; transition: background 0.15s, color 0.15s; }
-.btn:hover:not(:disabled) { background: var(--black); color: var(--white); }
+@media (hover: hover) { .btn:hover:not(:disabled) { background: var(--black); color: var(--white); } }
 .btn--primary { background: var(--yellow); border-color: var(--yellow); color: var(--on-yellow); }
-.btn--primary:hover:not(:disabled) { background: var(--yellow-deep); border-color: var(--yellow-deep); color: var(--on-yellow); }
-.btn--danger { border-color: var(--danger); color: var(--danger); } .btn--danger:hover:not(:disabled) { background: var(--danger); color: var(--white); }
+@media (hover: hover) { .btn--primary:hover:not(:disabled) { background: var(--yellow-deep); border-color: var(--yellow-deep); color: var(--on-yellow); } }
+.btn--danger { border-color: var(--danger); color: var(--danger); }
+@media (hover: hover) { .btn--danger:hover:not(:disabled) { background: var(--danger); color: var(--white); } }
 .btn--small { min-height: 32px; padding: 4px 12px; font-size: 12px; }
 .btn--link { border: 0; background: none; padding: 0; min-height: 0; text-decoration: underline; font-weight: 600; font-family: var(--font-body); }
-.btn--link:hover:not(:disabled) { background: none; color: var(--steel); }
+@media (hover: hover) { .btn--link:hover:not(:disabled) { background: none; color: var(--steel); } }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .btn[aria-busy='true']::after { content: ''; width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 0.7s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .btn[aria-busy='true']::after { animation-duration: 2s; } }
 
 /* shell */
-.bar { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 16px; height: var(--bar); padding: 0 clamp(12px, 3vw, 32px); background: var(--bar-bg); color: var(--bar-fg); }
+.bar { position: sticky; top: 0; z-index: 45; display: flex; align-items: center; gap: 16px; height: var(--bar); padding: 0 clamp(12px, 3vw, 32px); background: var(--bar-bg); color: var(--bar-fg); }
 .bar__brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
 .bar__brand img:first-child { height: 34px; width: auto; } .bar__brand img + img { height: 26px; width: auto; }
 .bar__title { font-family: var(--font-head); font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #cfcfcf; padding-left: 12px; border-left: 1px solid #444; }
 .bar__spacer { flex: 1; }
 .bar .btn { border-color: #555; background: transparent; color: var(--bar-fg); }
-.bar .btn:hover:not(:disabled) { background: var(--bar-fg); color: var(--bar-bg); }
+@media (hover: hover) { .bar .btn:hover:not(:disabled) { background: var(--bar-fg); color: var(--bar-bg); } }
 .bar .btn--primary { border-color: var(--yellow); background: var(--yellow); color: var(--on-yellow); }
 .bar__menu { display: none; }
+.bar .btn svg { display: none; flex: none; width: 18px; height: 18px; } /* icons stand in for the labels on phones only */
+.nav__who, .nav-backdrop { display: none; }
 .who { font-size: 13px; color: #cfcfcf; }
-.layout { display: grid; grid-template-columns: var(--nav) minmax(0, 1fr); min-height: calc(100vh - var(--bar)); }
-.nav { position: sticky; top: var(--bar); align-self: start; height: calc(100vh - var(--bar)); overflow-y: auto; padding: 20px 0 40px; border-right: 1px solid var(--line); background: var(--light); }
+.layout { display: grid; grid-template-columns: var(--nav) minmax(0, 1fr); min-height: calc(100vh - var(--bar)); min-height: calc(100dvh - var(--bar)); }
+.nav { position: sticky; top: var(--bar); align-self: start; height: calc(100vh - var(--bar)); height: calc(100dvh - var(--bar)); overflow-y: auto; padding: 20px 0 40px; border-right: 1px solid var(--line); background: var(--light); }
 .nav h2 { padding: 16px 24px 6px; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--steel); }
 .nav a { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 24px; text-decoration: none; font-weight: 600; font-size: 14px; border-left: 4px solid transparent; }
 .nav a:hover { background: var(--hover); } .nav a[aria-current='page'] { background: var(--white); border-left-color: var(--yellow); }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--yellow-deep); flex: none; }
-main { min-width: 0; padding: clamp(20px, 3vw, 40px); max-width: 1100px; width: 100%; }
+main { --pad: clamp(20px, 3vw, 40px); min-width: 0; padding: var(--pad); max-width: 1100px; width: 100%; }
 .crumb { font-size: 13px; color: var(--steel); margin-bottom: 8px; } .crumb a { color: var(--steel); }
 .lede { color: var(--steel); margin-top: 8px; max-width: 70ch; }
 .head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
@@ -146,26 +149,105 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { border-color
 
 /* dialogs */
 .scrim { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.55); display: grid; place-items: center; padding: 16px; }
-.dialog { background: var(--white); width: min(640px, 100%); max-height: calc(100vh - 32px); overflow: auto; padding: clamp(18px, 3vw, 28px); display: grid; gap: 16px; }
+.dialog { background: var(--white); width: min(640px, 100%); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow: auto; padding: clamp(18px, 3vw, 28px); display: grid; gap: 16px; }
 .dialog--wide { width: min(980px, 100%); }
 .skeleton { background: linear-gradient(90deg, var(--light), var(--shimmer), var(--light)); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; min-height: 20px; margin-bottom: 10px; }
 @keyframes shimmer { to { background-position: -200% 0; } }
 .empty { padding: 32px; text-align: center; color: var(--steel); background: var(--light); }
 table.t { width: 100%; border-collapse: collapse; font-size: 14px; } table.t th, table.t td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; } table.t th { font-family: var(--font-head); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--steel); }
-.savebar { position: sticky; bottom: 0; z-index: 20; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; margin: 24px calc(-1 * clamp(20px, 3vw, 40px)) calc(-1 * clamp(20px, 3vw, 40px)); padding: 12px clamp(20px, 3vw, 40px); background: var(--white); border-top: 2px solid var(--black); }
-.login { min-height: 100vh; display: grid; place-items: center; padding: 20px; background: var(--bar-bg); }
+.savebar { position: sticky; bottom: 0; z-index: 20; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; margin: 24px calc(-1 * var(--pad)) calc(-1 * var(--pad)); padding: 12px var(--pad); background: var(--white); border-top: 2px solid var(--black); }
+.login { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 20px; background: var(--bar-bg); }
 .login__card { width: min(420px, 100%); background: var(--white); padding: 32px 28px; display: grid; gap: 18px; }
 .login__card img { height: 44px; width: auto; justify-self: start; background: #111; padding: 10px 14px; box-sizing: content-box; }
 
+/* ---- phones and tablets. Everything below sits inside max-width queries, so the desktop layout (900 px and up) is untouched. ---- */
 @media (max-width: 899px) {
+  :root { --bar: 56px; }
+  /* the page never scrolls sideways, and while the drawer is open it does not scroll at all */
+  body { overflow-x: clip; }
+  body.nav-open { overflow: hidden; }
+  main { --pad: clamp(14px, 3vw, 40px); padding-left: max(var(--pad), env(safe-area-inset-left)); padding-right: max(var(--pad), env(safe-area-inset-right)); }
   .layout { grid-template-columns: minmax(0, 1fr); }
-  .nav { position: fixed; z-index: 40; top: var(--bar); bottom: 0; left: 0; width: min(300px, 86vw); transform: translateX(-102%); transition: transform 0.2s; overflow: auto; box-shadow: 4px 0 24px rgba(0, 0, 0, 0.2); }
-  body.nav-open .nav { transform: none; }
-  .bar__menu { display: inline-flex; } .who, .bar__title { display: none; }
+
+  /* top bar: one row that never wraps. Menu, logo mark, theme switch, Sign out and Publish always fit; the rest is hidden or shortened */
+  .bar { flex-wrap: nowrap; gap: 8px; min-width: 0; padding: 0 max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left)); }
+  .bar > * { flex: none; min-width: 0; }
+  .bar .btn, .bar .theme { min-height: 40px; }
+  .bar .btn { padding: 6px 12px; }
+  .bar__menu { display: inline-flex; }
+  .bar .bar__menu svg { display: block; }
+  .bar__brand { flex: 0 1 auto; min-height: 40px; min-width: 40px; }
+  .bar__spacer { flex: 1 1 0; min-width: 0; }
+  .who, .bar__title { display: none; }
+  .theme svg { padding: 4px; }
+
+  /* the drawer sits directly under the bar (the bar is a fixed height, --bar), scrolls on its own and is dimmed behind by the backdrop */
+  .nav { position: fixed; z-index: 40; top: var(--bar); left: 0; width: min(320px, 86vw); height: calc(100vh - var(--bar)); height: calc(100dvh - var(--bar)); transform: translateX(-102%); visibility: hidden; transition: transform 0.2s, visibility 0s linear 0.2s; overflow-y: auto; overscroll-behavior: contain; padding: 8px 0 calc(24px + env(safe-area-inset-bottom)); }
+  body.nav-open .nav { transform: none; visibility: visible; transition-delay: 0s; box-shadow: 4px 0 24px rgba(0, 0, 0, 0.25); }
+  body.nav-open .nav-backdrop { display: block; position: fixed; z-index: 35; inset: var(--bar) 0 0 0; background: rgba(0, 0, 0, 0.5); }
+  .nav__who { display: block; padding: 12px 24px 4px; font-size: 13px; color: var(--steel); }
+  .nav a { min-height: 44px; padding-top: 6px; padding-bottom: 6px; }
+
+  /* every control is at least 40 px tall, and inputs are 16 px so phones do not zoom in on focus */
+  .btn--small, .iconbtn { min-height: 40px; }
+  .iconbtn { min-width: 40px; }
+  .btn--link { min-height: 40px; }
+  .switch { min-height: 40px; }
+  .switch input { width: 22px; height: 22px; }
+  input[type='text'], input[type='email'], input[type='url'], input[type='password'], input[type='number'], input[type='search'], select, textarea { font-size: 16px; min-height: 44px; }
+  .cropper__num input { min-height: 44px; }
+
+  input[type='range'] { width: 100%; min-height: 40px; margin: 0; }
   .grid2 { grid-template-columns: minmax(0, 1fr); }
   .table__row { grid-template-columns: minmax(0, 1fr); }
+  .head { gap: 12px; margin-bottom: 20px; }
 }
-@media (max-width: 520px) { .bar__brand img + img { display: none; } .btn { padding: 8px 14px; } .head { flex-direction: column; } }
+
+/* phones in portrait */
+@media (max-width: 640px) {
+  .bar .bar__out svg { display: block; }
+  .bar__out .bar__label { display: none; }
+  .bar__out { min-width: 40px; padding: 0; }
+  .toasts { top: calc(var(--bar) + 8px); bottom: auto; left: 12px; right: 12px; max-width: none; }
+
+  .head { flex-direction: column; }
+  .head > * { min-width: 0; max-width: 100%; }
+  .head .actions { width: 100%; }
+  .head .actions .btn { flex: 1 1 auto; }
+  .card { padding: 14px; }
+  .sub { padding: 12px; }
+
+  /* repeatable items: the title takes the first line, the pills, Show switch, arrows and Remove wrap on the next */
+  .item__head { padding: 8px 12px 10px; gap: 4px 8px; }
+  .item__title { flex: 1 1 100%; min-width: 0; min-height: 40px; overflow-wrap: anywhere; }
+  .item__head .btn--danger { margin-left: auto; }
+  .item__body { padding: 12px; }
+
+  /* media field and file library */
+  .library { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+  .asset__meta .row .btn { flex: 1 1 100%; }
+  .row > .btn--small { flex: 1 1 auto; }
+  .drop { padding: 16px; }
+
+  /* dialogs fill the width, scroll inside themselves and never pass the dynamic viewport */
+  .scrim { padding: 8px; }
+  .dialog { padding: 16px; gap: 14px; overscroll-behavior: contain; max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); }
+  .dialog .row--between .btn--small { flex: none; }
+  .savebar { flex-direction: column; align-items: stretch; gap: 8px; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+  .savebar .row { flex-wrap: nowrap; } .savebar .row .btn { flex: 1 1 0; padding-left: 8px; padding-right: 8px; }
+  .login { padding: 12px; }
+  .login__card { padding: 24px 18px; }
+
+  /* the crop frame never grows taller than the screen allows (a tall slot is narrower instead), and the buttons stay in reach */
+  .dialog .cropper { width: min(100%, calc(var(--ratio, 1.78) * 44dvh)); margin-inline: auto; }
+  .dialog__actions { position: sticky; bottom: -16px; z-index: 1; margin: 0 -16px -16px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--white); border-top: 1px solid var(--line); }
+}
+
+@media (max-width: 400px) {
+  .bar__menu .bar__label { display: none; }
+  .bar__menu { min-width: 40px; padding: 0; }
+}
+@media (max-width: 520px) { .bar__brand img + img { display: none; } .btn { padding: 8px 14px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
 /* dialogs and tables never push the dialog wider than the screen; tables marked t--stack become one card per row on a phone */

@@ -25,6 +25,22 @@ function themeSwitch() {
   return button;
 }
 
+/* ---------------------------------------------------------- drawer (phones) */
+// On screens under 900 px the section list is a drawer under the top bar. body.nav-open is the one piece of state: the CSS draws the
+// drawer, the dimmed backdrop and the scroll lock from it, so it cannot get out of step with the page.
+function setNav(open) {
+  document.body.classList.toggle('nav-open', open);
+  const toggle = document.querySelector('.bar__menu');
+  if (toggle) { toggle.setAttribute('aria-expanded', String(open)); toggle.setAttribute('aria-label', open ? 'Close the menu' : 'Open the menu'); }
+}
+// registered once for the whole page (shell() runs again on every screen): Escape closes the drawer unless a dialog is on top of it
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || !document.body.classList.contains('nav-open') || document.querySelector('.scrim')) return;
+  setNav(false); document.querySelector('.bar__menu')?.focus();
+});
+// turning the phone sideways (or widening the window) to the desktop layout leaves no drawer to close, so reset it
+window.matchMedia('(min-width: 900px)').addEventListener('change', (event) => { if (event.matches) setNav(false); });
+
 /* ---------------------------------------------------------------- routing */
 const routes = [
   [/^\/$/, () => dashboard], [/^\/e\/([a-z0-9-]+)$/, (m) => () => editor(m[1])],
@@ -39,7 +55,7 @@ export function go(path, { replace = false } = {}) {
 }
 window.addEventListener('popstate', () => { if (S.dirtyGuard && !S.dirtyGuard()) { history.pushState({}, '', S.here); return; } S.dirtyGuard = null; render(); });
 window.addEventListener('beforeunload', (event) => { if (S.dirtyGuard && S.dirtyGuard.dirty?.()) { event.preventDefault(); event.returnValue = ''; } });
-const link = (path, label, props = {}) => h('a', { href: path, ...props, onclick: (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); go(path); document.body.classList.remove('nav-open'); } }, label);
+const link = (path, label, props = {}) => h('a', { href: path, ...props, onclick: (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); go(path); setNav(false); } }, label);
 
 setSignedOutHandler(() => {
   if (location.pathname === '/login') return;
@@ -92,22 +108,29 @@ function healthBanner() {
 function shell(content, active) {
   const groups = {};
   for (const entry of S.entries) (groups[entry.group] ||= []).push(entry);
-  const nav = h('nav', { class: 'nav', 'aria-label': 'Sections' },
+  const nav = h('nav', { class: 'nav', id: 'nav', 'aria-label': 'Sections' },
+    h('p', { class: 'nav__who' }, 'Signed in as ', h('strong', null, S.user.username)),
     link('/', 'Overview', { 'aria-current': active === '/' ? 'page' : null }),
     Object.entries(groups).map(([group, entries]) => [h('h2', null, group), entries.map((e) => link(`/e/${e.key}`, [e.title, e.unpublished ? h('span', { class: 'dot', title: 'Has unpublished changes' }) : null], { 'aria-current': active === `/e/${e.key}` ? 'page' : null }))]),
     h('h2', null, 'Library'), link('/assets', 'Files', { 'aria-current': active === '/assets' ? 'page' : null }),
     h('h2', null, 'Website'), link('/releases', 'Publishing history', { 'aria-current': active === '/releases' ? 'page' : null }));
   const pending = S.entries.filter((e) => e.unpublished).length;
+  // On a phone the bar keeps only what is needed: Menu, the logo mark, the theme switch, Sign out as an icon and Publish.
+  // The labels with .bar__label are hidden by the CSS when there is no room; every control keeps its aria-label.
   const bar = h('header', { class: 'bar' },
-    h('button', { class: 'btn btn--small bar__menu', type: 'button', 'aria-label': 'Open the menu', onclick: () => document.body.classList.toggle('nav-open') }, 'Menu'),
+    h('button', { class: 'btn btn--small bar__menu', type: 'button', 'aria-label': 'Open the menu', 'aria-controls': 'nav', 'aria-expanded': 'false', onclick: () => setNav(!document.body.classList.contains('nav-open')) },
+      icon('<path d="M4 6h16M4 12h16M4 18h16"/>'), h('span', { class: 'bar__label' }, 'Menu')),
     link('/', [h('img', { src: '/logo-symbol.svg', alt: '' }), h('img', { src: '/logo-word.svg', alt: 'Basant' })], { class: 'bar__brand', 'aria-label': 'Basant CMS overview' }),
     h('span', { class: 'bar__title' }, 'Content'),
     h('span', { class: 'bar__spacer' }),
     themeSwitch(),
     h('span', { class: 'who' }, S.user.username),
-    h('button', { class: 'btn btn--small', type: 'button', onclick: signOut }, 'Sign out'),
-    h('button', { class: 'btn btn--small btn--primary', type: 'button', onclick: openPublish }, 'Publish ', h('span', { id: 'pub-count' }, String(pending))));
-  return h('div', null, bar, healthBanner(), h('div', { class: 'layout' }, nav, h('main', { id: 'main' }, content)));
+    h('button', { class: 'btn btn--small bar__out', type: 'button', 'aria-label': 'Sign out', title: 'Sign out', onclick: signOut },
+      icon('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>'), h('span', { class: 'bar__label' }, 'Sign out')),
+    h('button', { class: 'btn btn--small btn--primary bar__publish', type: 'button', onclick: openPublish }, 'Publish ', h('span', { id: 'pub-count' }, String(pending))));
+  // taps outside the drawer land here and close it (it only exists on screen when the drawer is open)
+  const backdrop = h('div', { class: 'nav-backdrop', 'aria-hidden': 'true', onclick: () => setNav(false) });
+  return h('div', null, bar, healthBanner(), h('div', { class: 'layout' }, nav, h('main', { id: 'main' }, content)), backdrop);
 }
 
 async function signOut() {
@@ -121,7 +144,7 @@ async function signOut() {
 /* ------------------------------------------------------------------ render */
 function render() {
   S.here = location.pathname + location.search;
-  document.body.classList.remove('nav-open');
+  setNav(false);
   try {
     if (!S.user) return loginScreen();
     if (location.pathname === '/login') return go('/', { replace: true });
@@ -278,7 +301,7 @@ async function editor(key) {
 
 /* ------------------------------------------------------- history and rollback */
 const partLabel = (part) => (part === 'list' ? 'Items' : part === 'sections' ? 'Section switches' : part.replace(/[-_]/g, ' ').replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/^./, (c) => c.toUpperCase()));
-const actionText = (r) => (r.action === 'reset' ? 'Reset to the website defaults' : r.action === 'restore' ? (r.note || 'Restored an earlier version') : 'Saved');
+const actionText = (r) => (r.action === 'reset' ? 'Reset to the website defaults' : r.action === 'restore' ? (r.note || 'Restored an earlier version') : (r.note || 'Saved'));
 
 /** Every earlier version of one page, with a button to put it back. */
 async function openHistory(key, title, { dirty, onRestored }) {

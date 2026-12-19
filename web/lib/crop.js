@@ -24,7 +24,7 @@ export function adjustMedia({ node, source, start = {}, title }) {
       ? h('video', { class: 'cropper__media', src: source.url, muted: true, loop: true, playsinline: true, preload: 'auto', draggable: 'false' })
       : h('img', { class: 'cropper__media', src: source.url, alt: '', draggable: 'false' });
     const safe = node.frame?.visible ? h('div', { class: 'cropper__safe', style: `left:${((1 - node.frame.visible[0]) / 2) * 100}%;right:${((1 - node.frame.visible[0]) / 2) * 100}%;top:${((1 - node.frame.visible[1]) / 2) * 100}%;bottom:${((1 - node.frame.visible[1]) / 2) * 100}%` }, h('span', null, 'Always visible')) : null;
-    const frame = h('div', { class: 'cropper', tabindex: 0, role: 'group', 'aria-label': 'Move the picture with the arrow keys; plus and minus zoom', style: `aspect-ratio:${ratio}` }, media, safe);
+    const frame = h('div', { class: 'cropper', tabindex: 0, role: 'group', 'aria-label': 'Move the picture with the arrow keys; plus and minus zoom', style: `aspect-ratio:${ratio};--ratio:${ratio}` }, media, safe); // --ratio lets the phone CSS cap the frame's height
     const slider = h('input', { type: 'range', min: 1, max: 6, step: 0.01, value: 1, 'aria-label': 'Zoom' });
     const status = h('div', { class: 'cropper__status', role: 'status' });
     const confirm = h('button', { class: 'btn btn--primary', type: 'button' }, 'Use this crop');
@@ -133,7 +133,7 @@ export function adjustMedia({ node, source, start = {}, title }) {
     const dialog = modal(title || (isVideo ? 'Position the film' : 'Position the picture'), h('div', { class: 'fields' },
       h('p', { class: 'hint' }, lead),
       frame, h('div', { class: 'row' }, h('span', { class: 'label' }, 'Zoom'), h('div', { style: 'flex:1;min-width:160px' }, slider)), status, trimUi,
-      h('div', { class: 'row' }, confirm, reset, h('button', { class: 'btn', type: 'button', onclick: () => done(null) }, 'Cancel'))), { wide: true, onClose: () => { if (!finished) { finished = true; resolve(null); } } });
+      h('div', { class: 'row dialog__actions' }, confirm, reset, h('button', { class: 'btn', type: 'button', onclick: () => done(null) }, 'Cancel'))), { wide: true, onClose: () => { if (!finished) { finished = true; resolve(null); } } });
     if (!isVideo && state.w && state.h) begin();
   });
 }
