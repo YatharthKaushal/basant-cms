@@ -55,11 +55,11 @@ export function modal(title, body, { wide = false, onClose } = {}) {
 }
 
 /** Yes/no question as a dialog. Resolves true or false. */
-export function confirmBox(title, message, { confirm = 'Confirm', danger = false } = {}) {
+export function confirmBox(title, message, { confirm = 'Confirm', danger = false, extra = null } = {}) {
   return new Promise((resolve) => {
     let done = false;
     const finish = (value) => { if (!done) { done = true; dialog.close(); resolve(value); } };
-    const body = h('div', { class: 'fields' }, h('p', null, message), h('div', { class: 'row' },
+    const body = h('div', { class: 'fields' }, h('p', null, message), extra, h('div', { class: 'row' },
       h('button', { class: `btn ${danger ? 'btn--danger' : 'btn--primary'}`, type: 'button', onclick: () => finish(true) }, confirm),
       h('button', { class: 'btn', type: 'button', onclick: () => finish(false) }, 'Cancel')));
     const dialog = modal(title, body, { onClose: () => { if (!done) { done = true; resolve(false); } } });

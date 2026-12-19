@@ -423,6 +423,10 @@ function libraryPanel({ type, currentId, onPick, slot }) {
   const state = { type: type || '', q: '', before: null, cloudinary: true, items: [] };
   const grid = h('div', { class: 'library' });
   const status = h('div', { role: 'status' });
+  // choosing a file for a field picks one; on the Files screen any number can be selected for a bulk action
+  const selected = new Map();
+  const selectable = !onPick;
+  const bulk = h('div', { class: 'bulk', role: 'region', 'aria-label': 'Selected files', hidden: true });
   const more = h('button', { class: 'btn', type: 'button', hidden: true, onclick: () => load(false) }, 'Load more');
   const note = h('div', { class: 'note note--warn', hidden: true });
   const search = h('input', { type: 'search', placeholder: 'Search by file name', 'aria-label': 'Search files', oninput: () => { clearTimeout(search.t); search.t = setTimeout(() => { state.q = search.value; load(true); }, 250); } });
@@ -439,18 +443,31 @@ function libraryPanel({ type, currentId, onPick, slot }) {
     note.hidden = state.cloudinary; note.textContent = state.cloudinary ? '' : 'File storage is not configured on the server, so new files cannot be uploaded. Files already in the library are still listed.';
     drop.hidden = !state.cloudinary || Boolean(slot); // choosing for a slot: new files go through that slot's own Upload button, which crops them first
     state.items.push(...res.data);
-    for (const a of res.data) grid.append(assetCard(a, { chosen: a.id === currentId, onPick, slot, onChange: () => load(true) }));
+    for (const a of res.data) grid.append(card(a, a.id === currentId));
     more.hidden = !state.before;
     if (!state.items.length) status.append(h('div', { class: 'empty' }, state.q ? 'No files match that search.' : 'No files yet. Upload one above.'));
   }
-  const drop = uploader((asset) => { state.items.unshift(asset); clear(status); grid.prepend(assetCard(asset, { chosen: false, onPick, slot, onChange: () => load(true) })); });
+  const card = (a, chosen) => assetCard(a, { chosen, onPick, slot, onChange: () => load(true), selection: selectable ? { has: (id) => selected.has(id), toggle: (asset, on) => { if (on) selected.set(asset.id, asset); else selected.delete(asset.id); renderBulk(); } } : null });
+  function renderBulk() {
+    bulk.hidden = !selected.size;
+    if (!selected.size) return;
+    const items = [...selected.values()];
+    const downloadAll = h('button', { class: 'btn btn--small', type: 'button', onclick: () => downloadMany(items) }, 'Download');
+    const deleteAll = h('button', { class: 'btn btn--small btn--danger', type: 'button', onclick: () => deleteMany(items, { after: (gone) => { for (const id of gone) selected.delete(id); renderBulk(); load(true); }, busyButton: deleteAll }) }, 'Delete');
+    const all = state.items.length > 0 && state.items.every((a) => selected.has(a.id));
+    clear(bulk).append(h('strong', null, `${selected.size} selected`),
+      h('button', { class: 'btn btn--small', type: 'button', onclick: () => { for (const a of state.items) { if (all) selected.delete(a.id); else selected.set(a.id, a); } for (const box of grid.querySelectorAll('.asset__check input')) box.checked = !all; renderBulk(); } }, all ? 'Unselect shown' : 'Select all shown'),
+      h('button', { class: 'btn btn--small', type: 'button', onclick: () => { selected.clear(); for (const box of grid.querySelectorAll('.asset__check input')) box.checked = false; renderBulk(); } }, 'Clear'),
+      downloadAll, deleteAll);
+  }
+  const drop = uploader((asset) => { state.items.unshift(asset); clear(status); grid.prepend(card(asset, false)); });
   const slotNote = slot ? h('p', { class: 'hint' }, 'To add a new file, close this and use "Upload new" on the field: it shows the frame and crops the file before anything is uploaded. Files below are checked against this spot.') : null;
-  const panel = h('div', { class: 'fields' }, note, slotNote, drop, h('div', { class: 'row' }, h('div', { style: 'flex:1;min-width:200px' }, search), typeSel), status, grid, h('div', { class: 'row' }, more));
+  const panel = h('div', { class: 'fields' }, note, slotNote, drop, h('div', { class: 'row' }, h('div', { style: 'flex:1;min-width:200px' }, search), typeSel), bulk, status, grid, h('div', { class: 'row' }, more));
   load(true);
   return panel;
 }
 
-function assetCard(a, { chosen, onPick, onChange, slot }) {
+function assetCard(a, { chosen, onPick, onChange, slot, selection }) {
   // when choosing for a slot: will this file look sharp in that spot?
   const fit = slot && a.width && a.height ? check(slot, { width: a.width, height: a.height }, null) : null;
   const thumb = h('div', { class: 'asset__thumb' }, a.thumb ? h('img', { src: a.thumb, alt: a.alt || '', loading: 'lazy' }) : null);
@@ -460,11 +477,93 @@ function assetCard(a, { chosen, onPick, onChange, slot }) {
   const card = h('div', { class: `asset${chosen ? ' asset--chosen' : ''}${fit?.level === 'blocked' ? ' asset--blocked' : ''}` });
   if (onPick) card.append(h('button', { class: 'pick', type: 'button', 'aria-label': `Use ${name}`, onclick: () => (fit?.level === 'blocked' ? toast(fit.message, 'error') : onPick(a)) }, body));
   else card.append(...body);
-  card.append(h('div', { class: 'asset__meta' }, h('div', { class: 'row' },
-    h('button', { class: 'btn btn--small', type: 'button', onclick: () => editAlt(a, onChange) }, a.alt ? 'Edit description' : 'Add description'),
-    h('a', { class: 'btn btn--small', href: `/api/v1/assets/${a.id}/download`, 'aria-label': `Download ${name} in its original format`, title: 'Download the original file' }, 'Download'),
-    h('button', { class: 'btn btn--small btn--danger', type: 'button', onclick: () => removeAsset(a, onChange) }, 'Delete'))));
+  card.classList.add('asset--actions');
+  if (selection) {
+    const box = h('input', { type: 'checkbox', checked: selection.has(a.id), 'aria-label': `Select ${name}`, onchange: () => { selection.toggle(a, box.checked); card.classList.toggle('asset--selected', box.checked); } });
+    card.classList.toggle('asset--selected', box.checked);
+    card.append(h('label', { class: 'asset__check', title: 'Select' }, box));
+  }
+  card.append(kebab(`Actions for ${name}`, [
+    { label: a.alt ? 'Edit description' : 'Add description', run: () => editAlt(a, onChange) },
+    { label: 'Download original', href: `/api/v1/assets/${a.id}/download` },
+    { label: 'Delete', danger: true, run: () => removeAsset(a, onChange) },
+  ]));
   return card;
+}
+/* A vertical three-dot button with a small menu. One menu is open at a time; Escape, a click elsewhere or choosing an item closes it. */
+let openMenu = null;
+function closeMenu() {
+  if (!openMenu) return;
+  openMenu.menu.hidden = true; openMenu.btn.setAttribute('aria-expanded', 'false'); openMenu.wrap.closest('.asset')?.classList.remove('asset--menu');
+  openMenu = null;
+}
+document.addEventListener('click', (e) => { if (openMenu && !openMenu.wrap.contains(e.target)) closeMenu(); });
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && openMenu) { const { btn } = openMenu; closeMenu(); btn.focus(); e.stopPropagation(); }
+}, true);
+function kebab(label, items) {
+  const menu = h('div', { class: 'menu', role: 'menu', hidden: true });
+  const btn = h('button', { class: 'kebab', type: 'button', 'aria-label': label, 'aria-haspopup': 'menu', 'aria-expanded': 'false', onclick: (e) => {
+    e.stopPropagation();
+    const wasOpen = openMenu?.menu === menu;
+    closeMenu();
+    if (wasOpen) return;
+    menu.hidden = false; btn.setAttribute('aria-expanded', 'true'); wrap.closest('.asset')?.classList.add('asset--menu');
+    openMenu = { menu, btn, wrap };
+    // a card at the edge of the screen: slide the menu back inside it
+    menu.style.right = '0px';
+    const box = menu.getBoundingClientRect();
+    if (box.left < 8) menu.style.right = `${box.left - 8}px`;
+    else if (box.right > window.innerWidth - 8) menu.style.right = `${box.right - window.innerWidth + 8}px`;
+    menu.querySelector('[role=menuitem]').focus();
+  } }, h('span', { class: 'kebab__dots', 'aria-hidden': 'true' }));
+  const wrap = h('div', { class: 'kebab-wrap' }, btn, menu);
+  for (const item of items) {
+    const cls = `menu__item${item.danger ? ' menu__item--danger' : ''}`;
+    menu.append(item.href
+      ? h('a', { class: cls, role: 'menuitem', href: item.href, onclick: () => closeMenu() }, item.label)
+      : h('button', { class: cls, type: 'button', role: 'menuitem', onclick: () => { closeMenu(); item.run(); } }, item.label));
+  }
+  menu.addEventListener('keydown', (e) => {
+    const entries = [...menu.querySelectorAll('[role=menuitem]')]; const at = entries.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); entries[(at + 1) % entries.length].focus(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); entries[(at - 1 + entries.length) % entries.length].focus(); }
+    else if (e.key === 'Tab') closeMenu();
+  });
+  return wrap;
+}
+
+/** Download several originals: one file after another, so the browser treats them as one allowed batch. */
+async function downloadMany(items) {
+  toast(`Downloading ${items.length} file${items.length === 1 ? '' : 's'}. If your browser asks to allow multiple downloads, choose Allow.`);
+  for (const a of items) {
+    const link = h('a', { href: `/api/v1/assets/${a.id}/download`, download: '' });
+    document.body.append(link); link.click(); link.remove();
+    await new Promise((r) => setTimeout(r, 450));
+  }
+}
+/** Delete several files. A file that is still on a page is kept and reported, the rest are deleted. */
+async function deleteMany(items, { after, busyButton }) {
+  const list = h('ul', { class: 'bulk__list' }, items.slice(0, 8).map((a) => h('li', null, a.publicId.split('/').pop())), items.length > 8 ? h('li', null, `and ${items.length - 8} more`) : null);
+  const ok = await confirmBox(`Delete ${items.length} file${items.length === 1 ? '' : 's'}?`, 'They are removed from the library and from file storage. This cannot be undone. A file that is still used on a page is kept and listed afterwards.', { confirm: `Delete ${items.length}`, danger: true, extra: list });
+  if (!ok) return;
+  const gone = []; const kept = []; const failed = [];
+  await busy(busyButton, async () => {
+    for (const a of items) {
+      const r = await del(`/assets/${a.id}`);
+      if (r.ok) gone.push(a.id);
+      else if (r.error.code === 'ASSET_IN_USE') kept.push({ a, usages: r.error.details?.usages || [] });
+      else failed.push({ a, message: describe(r.error, r.requestId) });
+    }
+    return { ok: true };
+  });
+  if (gone.length) toast(`${gone.length} file${gone.length === 1 ? '' : 's'} deleted.`);
+  if (kept.length || failed.length) {
+    modal('Some files were not deleted', h('div', { class: 'fields' },
+      kept.length ? h('div', null, h('p', null, h('strong', null, 'Still in use, so kept:')), h('ul', null, kept.map(({ a, usages }) => h('li', null, `${a.publicId.split('/').pop()}: ${usages.map((u) => u.where).join(', ') || 'in use'}`)))) : null,
+      failed.length ? h('div', null, h('p', null, h('strong', null, 'Could not be deleted:')), h('ul', null, failed.map(({ a, message }) => h('li', null, `${a.publicId.split('/').pop()}: ${message}`)))) : null));
+  }
+  after(gone);
 }
 async function editAlt(a, done) {
   const input = h('input', { type: 'text', value: a.alt || '', maxlength: 200, 'aria-label': 'Description for screen readers', autocomplete: 'off' });
